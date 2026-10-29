@@ -13,7 +13,7 @@ class EuroleagueEventDownloader(EventDownloader):
     def __init__(self):
         self.__api = EuroLeagueData("E")
 
-    def download_stats_of_match(self, season, team_id, game_code) -> Event:
+    def download_stats_of_match(self, season, game_code) -> Event:
         url = self.__api.make_season_game_url(season, game_code, "stats")
         response = get_requests(url)
         return self.__create_euroleague_event(
