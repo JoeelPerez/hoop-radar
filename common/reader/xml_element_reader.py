@@ -14,7 +14,7 @@ class XmlElementReader:
     def tag(self) -> str:
         return self._element.tag
 
-    def get_children_readers_on_tag(self, tag: str) -> list["XmlElementReader"]:
+    def children_on_tag(self, tag: str) -> list["XmlElementReader"]:
         return [XmlElementReader(child) for child in self._element.findall(tag)]
 
     def optional_text_on_tag(self, tag: str) -> str | None:

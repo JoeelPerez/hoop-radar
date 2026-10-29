@@ -9,7 +9,7 @@ from model.match import Match
 
 class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
 
-    _GAMES_CODE_XML_TAG = "game"
+    _GAMES_XML_TAG = "game"
     _GAME_CODE_XML_TAG = "gamecode"
     _HOME_TEAM_CODE_XML_TAG = "homecode"
     _AWAY_TEAM_CODE_XML_TAG = "awaycode"
@@ -20,21 +20,29 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
     _HOME_SCORE_XML_TAG = "homescore"
     _AWAY_SCORE_XML_TAG = "awayscore"
 
+    _ROOT_XML_TAG = "results"
+    _COMPETITION_CODE = "E"
+
     _MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
                "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
 
     def parse_event(self, event: Event) -> list[Match]:
-        games_xml_readers =  self._get_xml_reader(event).get_children_readers_on_tag(self._GAMES_CODE_XML_TAG)
+        games_xml_readers =  self._get_root_xml_reader(event).children_on_tag(self._GAMES_XML_TAG)
         return [self._parse_game(game_xml_reader, event) for game_xml_reader in games_xml_readers]
 
-    def _get_xml_reader(self, event: Event) -> XmlElementReader:
-        return XmlElementReader.parse(event.event_string)
+    def _get_root_xml_reader(self, event: Event) -> XmlElementReader:
+        root_xml_reader = XmlElementReader.parse(event.event_string)
+        if root_xml_reader.tag != self._ROOT_XML_TAG:
+            raise EventParseError(event, f"the root element is {root_xml_reader.tag!r}, expected {self._ROOT_XML_TAG!r}.")
+        return root_xml_reader
 
     def _parse_game(self, game_xml_reader: XmlElementReader, event: Event) -> Match:
         try:
+            game_code = game_xml_reader.text_on_tag(self._GAME_CODE_XML_TAG)
+            self._ensure_game_belongs_to_season(game_code, event)
             return self._build_match(
                 source_league=event.get_league_event(),
-                game_id=game_xml_reader.text_on_tag(self._GAMES_CODE_XML_TAG),
+                game_id=game_code,
                 season_end_year=self._to_season_end_year(event),
                 home_team_id=game_xml_reader.text_on_tag(self._HOME_TEAM_CODE_XML_TAG),
                 away_team_id=game_xml_reader.text_on_tag(self._AWAY_TEAM_CODE_XML_TAG),
@@ -46,7 +54,12 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
                 away_score=self._parse_score(game_xml_reader.optional_text_on_tag(self._AWAY_SCORE_XML_TAG))
             )
         except (ValueError, KeyError) as error:
-            raise EventParseError(event, f"game {game_xml_reader.optional_text_on_tag("gamecode") or "<unknown>"}: {error!r}") from error
+            game_code = game_xml_reader.optional_text_on_tag(self._GAME_CODE_XML_TAG) or "<unknown>"
+            raise EventParseError(event, f"game {game_code}: {error!r}") from error
+
+    def _ensure_game_belongs_to_season(self, game_code: str, event: Event) -> None:
+        if not game_code.startswith(f"{self._COMPETITION_CODE}{self._get_season_start_year(event)}_"):
+            raise ValueError("the game code does not belong to the season of the event.")
 
     def _to_season_end_year(self, event: Event) -> int:
         return self._get_season_start_year(event) + 1
