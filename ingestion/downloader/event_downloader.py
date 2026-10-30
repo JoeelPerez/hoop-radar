@@ -6,7 +6,7 @@ from common.events.event import Event
 class EventDownloader(ABC):
 
     @abstractmethod
-    def download_stats_of_match(self, season, game_code) -> Event:
+    def download_stats_of_match(self, match_id) -> Event:
         pass
 
     @abstractmethod

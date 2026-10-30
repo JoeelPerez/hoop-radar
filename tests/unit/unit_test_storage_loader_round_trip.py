@@ -26,7 +26,7 @@ class TestStorageLoaderRoundTrip(unittest.TestCase):
         self.loader = FileSystemEventLoader(self.layout)
         downloader = EuroleagueEventDownloader()
         self.downloads = {
-            "match_stats": lambda: downloader.download_stats_of_match(season=2024, team_id="MAD", game_code=5),
+            "match_stats": lambda: downloader.download_stats_of_match("E2024_5"),
             "team_players": lambda: downloader.download_team_players(team_id="MAD", season=2024),
             "player_info": lambda: downloader.download_player_information("012656"),
             "team_info": lambda: downloader.download_team_information("MAD"),
