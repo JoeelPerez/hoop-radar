@@ -26,9 +26,9 @@ class EventDownloader(ABC):
         pass
 
     @abstractmethod
-    def download_season_matches(self, season) -> Event:
+    def download_season_matches(self, season_start_year) -> Event:
         pass
 
     @abstractmethod
-    def download_season_information(self, season) -> Event:
+    def download_season_information(self, season_start_year) -> Event:
         pass

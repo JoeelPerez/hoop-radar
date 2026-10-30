@@ -45,14 +45,14 @@ class EuroleagueEventDownloader(EventDownloader):
         return self.__create_euroleague_event(
             response.text, LEAGUE_INFORMATION_EVENT_NAME, "json", {})
 
-    def download_season_matches(self, season) -> Event:
+    def download_season_matches(self, season_start_year) -> Event:
         response = get_requests(
             self.__api.url_v1,
-            params={"seasonCode": f"{self.__api.competition}{season}"})
+            params={"seasonCode": f"{self.__api.competition}{season_start_year}"})
         return self.__create_euroleague_event(
-            response.text, SEASON_MATCHES_EVENT_NAME, "xml", {"season": season})
+            response.text, SEASON_MATCHES_EVENT_NAME, "xml", {"season": season_start_year})
 
-    def download_season_information(self, season) -> Event:
+    def download_season_information(self, season_start_year) -> Event:
 
         # TODO Find the source of the information of a season (name, dates...), which is not in the matches list
 

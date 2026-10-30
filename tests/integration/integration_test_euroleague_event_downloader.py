@@ -54,7 +54,7 @@ class TestEuroleagueEventDownloaderIntegration(unittest.TestCase):
         self.assertEqual("E", league["code"])
 
     def test_download_season_matches(self):
-        event = self.downloader.download_season_matches(season=CLOSED_SEASON)
+        event = self.downloader.download_season_matches(season_start_year=CLOSED_SEASON)
 
         root = ElementTree.fromstring(event.event_string)
         self.assertEqual("results", root.tag)

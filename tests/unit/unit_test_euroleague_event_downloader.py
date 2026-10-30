@@ -77,7 +77,7 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
         self.assert_event(event, LEAGUE_INFORMATION_EVENT_NAME, "json", {})
 
     def test_download_season_matches(self):
-        event = self.downloader.download_season_matches(season=2024)
+        event = self.downloader.download_season_matches(season_start_year=2024)
 
         self.get_requests.assert_called_once_with(
             f"{API}/v1/results/", params={"seasonCode": "E2024"})
