@@ -26,17 +26,18 @@ class FileSystemEventLayout:
 
     def build_event_path(self, event: Event):
         param_segments = self._build_param_segments(event.get_event_params())
-        return (self._build_folders(param_segments, event.get_league_event(), event.get_event_type()) /
+        return (self._build_folder(event.get_league_event(), event.get_event_type(), param_segments[:-1]) /
                 self._build_file_name(param_segments, event.get_league_event(), event.get_event_date()))
 
     def find_event_files(self, league, event_type, event_params):
         param_segments = self._build_param_segments(event_params)
-        directory = self._build_folders(param_segments, league, event_type)
-        if not directory.is_dir():
-            return []
-
+        directory = self._build_folder(league, event_type, param_segments[:-1])
         file_base = self._build_file_base(league, param_segments)
-        return [path for path in directory.iterdir() if path.is_file() and self._is_download_of(path.name, file_base)]
+        return [path for path, parsed_name in self._list_event_files(directory) if parsed_name.file_base == file_base]
+
+    def find_files_in_folder(self, league, event_type, folder_params):
+        directory = self._build_folder(league, event_type, self._build_param_segments(folder_params))
+        return {parsed_name.file_base for _, parsed_name in self._list_event_files(directory)}
 
     def sort_event_files(self, files: list[Path]):
         return sorted(files, key=self.get_file_timestamp)
@@ -63,9 +64,11 @@ class FileSystemEventLayout:
             return None
         return _ParsedFileName(file_base, int(timestamp))
 
-    def _is_download_of(self, file_name: str, file_base: str):
-        parsed = self._parse_file_name(file_name)
-        return parsed is not None and parsed.file_base == file_base
+    def _list_event_files(self, directory: Path):
+        if not directory.is_dir():
+            return []
+        return [(path, parsed_name) for path in directory.iterdir()
+                if path.is_file() and (parsed_name := self._parse_file_name(path.name)) is not None]
 
     def _is_ascii_number(self, text: str):
         return text.isascii() and text.isdigit()
@@ -73,10 +76,10 @@ class FileSystemEventLayout:
     def _build_file_base(self, league, param_segments):
         return param_segments[-1] if param_segments else league
 
-    def _build_folders(self, param_segments, league, event_type):
+    def _build_folder(self, league, event_type, folder_segments):
         for segment in (league, event_type):
             self._validate_segment(segment)
-        return self.root.joinpath(league, event_type, *param_segments[:-1])
+        return self.root.joinpath(league, event_type, *folder_segments)
 
     def _build_param_segments(self, event_params):
         self._validate_params(event_params)
