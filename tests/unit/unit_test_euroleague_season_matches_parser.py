@@ -7,6 +7,7 @@ from deserialization.parser.error.event_parse_error import EventParseError
 from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
 from deserialization.parser.euroleague.euroleague_season_matches_paser import EuroleagueSeasonMatchesParser
 from model.match import Match
+from model.match_id import MatchId
 
 FIRST_GAME = {
     "round": "RS", "gameday": "11", "date": "Dec 01, 2023", "time": "20:00",
@@ -61,7 +62,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
         match = self.parse_single()
 
         self.assertEqual(
-            Match(source_league="euroleague", id="E2023_97", season_end_year=2024,
+            Match(source_league="euroleague", id=MatchId("euroleague", 2024, 97), season_end_year=2024,
                   home_team_id="RED", away_team_id="IST", played=True, competition_phase="RS",
                   scheduled_at=datetime(2023, 12, 1, 20, 0), home_score=97, away_score=83),
             match)
@@ -69,7 +70,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
     def test_keeps_the_order_of_the_games(self):
         matches = self.parse(game_xml(), game_xml(SECOND_GAME))
 
-        self.assertEqual(["E2023_97", "E2023_122"], [match.id for match in matches])
+        self.assertEqual([MatchId("euroleague", 2024, 97), MatchId("euroleague", 2024, 122)], [match.id for match in matches])
 
     def test_returns_no_matches_for_a_season_without_games(self):
         self.assertEqual([], self.parse())
@@ -112,14 +113,14 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
         match = self.parse_single(homecode="  RED ", gamecode=" E2023_97\n")
 
         self.assertEqual("RED", match.home_team_id)
-        self.assertEqual("E2023_97", match.id)
+        self.assertEqual(MatchId("euroleague", 2024, 97), match.id)
 
     def test_is_reachable_through_the_euroleague_dispatcher(self):
         event = self.build_event(results_xml(game_xml(), game_xml(SECOND_GAME)))
 
         matches = EuroleagueEventParserDispatcher().parse_event(event)
 
-        self.assertEqual(["E2023_97", "E2023_122"], [match.id for match in matches])
+        self.assertEqual([MatchId("euroleague", 2024, 97), MatchId("euroleague", 2024, 122)], [match.id for match in matches])
 
     def test_rejects_an_unexpected_root_element(self):
         with self.assertRaisesRegex(EventParseError, "root element is 'games'"):

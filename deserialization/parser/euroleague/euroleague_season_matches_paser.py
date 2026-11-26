@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from common.events.event import Event
+from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from common.reader.xml_element_reader import XmlElementReader
 from deserialization.parser.error.event_parse_error import EventParseError
 from deserialization.parser.interfaces.season_matches_parser import SeasonMatchesParser
@@ -26,6 +27,8 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
     _MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
                "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
 
+    _ID_MAPPER = EuroleagueIdMapper()
+
     def parse_event(self, event: Event) -> list[Match]:
         games_xml_readers =  self._get_root_xml_reader(event).children_on_tag(self._GAMES_XML_TAG)
         return [self._parse_game(game_xml_reader, event) for game_xml_reader in games_xml_readers]
@@ -42,7 +45,7 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
             self._ensure_game_belongs_to_season(game_code, event)
             return self._build_match(
                 source_league=event.get_league_event(),
-                game_id=game_code,
+                game_id=self._ID_MAPPER.get_generic_id(game_code),
                 season_end_year=self._to_season_end_year(event),
                 home_team_id=game_xml_reader.text_on_tag(self._HOME_TEAM_CODE_XML_TAG),
                 away_team_id=game_xml_reader.text_on_tag(self._AWAY_TEAM_CODE_XML_TAG),
