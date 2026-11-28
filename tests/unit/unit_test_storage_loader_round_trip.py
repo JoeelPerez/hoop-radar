@@ -28,11 +28,11 @@ class TestStorageLoaderRoundTrip(unittest.TestCase):
         downloader = EuroleagueEventDownloader()
         self.downloads = {
             "match_stats": lambda: downloader.download_stats_of_match(MatchId("euroleague", 2025, 5)),
-            "team_players": lambda: downloader.download_team_players(team_id="MAD", season_end_year=2025),
+            "team_players": lambda: downloader.download_players_in_team(team_id="MAD", season_end_year=2025),
             "player_info": lambda: downloader.download_player_information("012656"),
             "team_info": lambda: downloader.download_team_information("MAD"),
             "league_info": lambda: downloader.download_league_information(),
-            "season_matches": lambda: downloader.download_season_matches(2025),
+            "season_matches": lambda: downloader.download_matches_in_season(2025),
         }
 
     def load_latest(self, event: Event):

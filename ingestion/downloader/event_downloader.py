@@ -11,11 +11,15 @@ class EventDownloader(ABC):
         pass
 
     @abstractmethod
-    def download_team_players(self, team_id, season_end_year) -> Event:
+    def download_players_in_team(self, team_id, season_end_year) -> Event:
         pass
 
     @abstractmethod
     def download_player_information(self, player_id) -> Event:
+        pass
+
+    @abstractmethod
+    def download_teams_in_season(self, team_id) -> Event:
         pass
 
     @abstractmethod
@@ -27,7 +31,7 @@ class EventDownloader(ABC):
         pass
 
     @abstractmethod
-    def download_season_matches(self, season_end_year) -> Event:
+    def download_matches_in_season(self, season_end_year) -> Event:
         pass
 
     @abstractmethod

@@ -26,7 +26,7 @@ class IngestionOrchestrator:
         self.storage.store_event(season_information_event)
 
     def ingest_season_matches(self, season_end_year: int) -> list[MatchId]:
-        season_matches_event = self.downloader.download_season_matches(season_end_year)
+        season_matches_event = self.downloader.download_matches_in_season(season_end_year)
         self.storage.store_event(season_matches_event)
         return self.season_matches_parser.parse_event(season_matches_event)
 

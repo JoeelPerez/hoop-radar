@@ -23,7 +23,7 @@ class EuroleagueEventDownloader(EventDownloader):
             response.text, MATCH_STATS_EVENT_NAME, "json",
             {"season": match_id.season_end_year, "game_code": match_id.match_number})
 
-    def download_team_players(self, team_id, season_end_year) -> Event:
+    def download_players_in_team(self, team_id, season_end_year) -> Event:
         url = (f"{self.__api.url_v2}/seasons/{self.__api.competition}{self._get_season_start_year(season_end_year)}"
                f"/clubs/{team_id}/people")
         response = get_requests(url)
@@ -48,7 +48,7 @@ class EuroleagueEventDownloader(EventDownloader):
         return self.__create_euroleague_event(
             response.text, LEAGUE_INFORMATION_EVENT_NAME, "json", {})
 
-    def download_season_matches(self, season_end_year) -> Event:
+    def download_matches_in_season(self, season_end_year) -> Event:
         response = get_requests(
             self.__api.url_v1,
             params={"seasonCode": f"{self.__api.competition}{self._get_season_start_year(season_end_year)}"})

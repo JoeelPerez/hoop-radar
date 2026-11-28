@@ -50,7 +50,7 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
             f"{API}/v3/competitions/E/seasons/E2023/games/122/stats")
 
     def test_download_team_players(self):
-        event = self.downloader.download_team_players(
+        event = self.downloader.download_players_in_team(
             team_id="MAD", season_end_year=2025)
 
         self.get_requests.assert_called_once_with(
@@ -83,7 +83,7 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
         self.assert_event(event, LEAGUE_INFORMATION_EVENT_NAME, "json", {})
 
     def test_download_season_matches(self):
-        event = self.downloader.download_season_matches(season_end_year=2025)
+        event = self.downloader.download_matches_in_season(season_end_year=2025)
 
         self.get_requests.assert_called_once_with(
             f"{API}/v1/results/", params={"seasonCode": "E2024"})
