@@ -15,12 +15,26 @@ class IngestionOrchestrator:
         self.inventory = inventory
 
     def ingest_full_season(self, season_end_year: int):
-       season_matches_event =  self.downloader.download_season_matches(season_end_year)
-       self.storage.store_event(season_matches_event)
-       inventories_match_ids = self.inventory.match_stats_in_inventory(season_end_year)
-       for match in self.season_matches_parser.parse_event(season_matches_event):
-           if match.id not in inventories_match_ids:
-               self.ingest_match(match.id)
+        season_matches_ids = self.ingest_season_matches(season_end_year)
+        self.ingest_matches(season_end_year, season_matches_ids)
+
+    def ingest_season_matches(self, season_end_year: int):
+        season_matches_event = self.downloader.download_season_matches(season_end_year)
+        self.storage.store_event(season_matches_event)
+        return self.season_matches_parser.parse_event(season_matches_event)
+
+    def ingest_matches(self, season_end_year, matches_id):
+        downloaded_matches, failed_matches = 0, 0
+        inventories_match_ids = self.inventory.match_stats_in_inventory(season_end_year)
+        for match_id in matches_id:
+            if match_id not in inventories_match_ids:
+                try:
+                    self.ingest_match(match_id)
+                    downloaded_matches += 1
+                except Exception as e:
+                    print(f"Error while ingesting match: {match_id}\nError: {e}")
+                    failed_matches += 1
+        print(f"Downloaded matches: {downloaded_matches}\nFailed matches: {failed_matches}")
 
     def ingest_match(self, match_id):
         match_stat_event = self.downloader.download_stats_of_match(match_id)
