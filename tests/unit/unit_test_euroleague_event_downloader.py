@@ -6,6 +6,7 @@ from common.config import (
     MATCH_STATS_EVENT_NAME,
     PLAYERS_INFORMATION_EVENT_NAME,
     SEASON_MATCHES_EVENT_NAME,
+    SEASON_TEAMS_EVENT_NAME,
     TEAM_INFORMATION_EVENT_NAME,
     TEAM_PLAYERS_EVENT_NAME,
 )
@@ -89,6 +90,13 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
             f"{API}/v1/results/", params={"seasonCode": "E2024"})
         self.assert_event(event, SEASON_MATCHES_EVENT_NAME, "xml",
                           {"season": 2025})
+
+    def test_download_teams_in_season(self):
+        event = self.downloader.download_teams_in_season(season_end_year=2025)
+
+        self.get_requests.assert_called_once_with(
+            f"{API}/v2/competitions/E/seasons/E2024/clubs")
+        self.assert_event(event, SEASON_TEAMS_EVENT_NAME, "json", {"season": 2025})
 
     def test_download_season_information_is_not_implemented_yet(self):
         with self.assertRaisesRegex(NotImplementedError, "season information is not defined"):

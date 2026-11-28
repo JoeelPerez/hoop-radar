@@ -4,8 +4,9 @@ import unittest
 import xml.etree.ElementTree as ElementTree
 
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
+from model.match_id import MatchId
 
-CLOSED_SEASON = 2023
+CLOSED_SEASON = 2024
 
 
 @unittest.skipUnless(os.environ.get("RUN_INTEGRATION") == "1",
@@ -16,14 +17,12 @@ class TestEuroleagueEventDownloaderIntegration(unittest.TestCase):
         self.downloader = EuroleagueEventDownloader()
 
     def test_download_stats_of_match(self):
-        event = self.downloader.download_stats_of_match(
-            season=CLOSED_SEASON, team_id="MAD", game_code=1)
-
+        event = self.downloader.download_stats_of_match(MatchId("euroleague", CLOSED_SEASON, 1))
         data = json.loads(event.event_string)
         self.assertTrue(data)
 
     def test_download_team_players(self):
-        event = self.downloader.download_players_in_team(team_id="MAD", season=2024)
+        event = self.downloader.download_players_in_team(team_id="MAD", season_end_year=CLOSED_SEASON)
 
         entries = json.loads(event.event_string)
         players = [entry for entry in entries if entry["type"] == "J"]
@@ -54,11 +53,15 @@ class TestEuroleagueEventDownloaderIntegration(unittest.TestCase):
         self.assertEqual("E", league["code"])
 
     def test_download_season_matches(self):
-        event = self.downloader.download_matches_in_season(season_start_year=CLOSED_SEASON)
+        event = self.downloader.download_matches_in_season(season_end_year=CLOSED_SEASON)
 
         root = ElementTree.fromstring(event.event_string)
         self.assertEqual("results", root.tag)
         self.assertTrue(root.findall("game"))
+
+    def test_download_teams_in_season(self):
+        event = self.downloader.download_teams_in_season(season_end_year=CLOSED_SEASON)
+        self.assertTrue(json.loads(event.event_string))
 
 
 if __name__ == "__main__":

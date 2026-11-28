@@ -61,6 +61,12 @@ class EuroleagueEventDownloader(EventDownloader):
 
         raise NotImplementedError("The source of the season information is not defined yet.")
 
+    def download_teams_in_season(self, season_end_year) -> Event:
+        url = f"{self.__api.url_v2}/seasons/{self.__api.competition}{self._get_season_start_year(season_end_year)}/clubs"
+        response = get_requests(url)
+        return self.__create_euroleague_event(
+            response.text, SEASON_TEAMS_EVENT_NAME, "json", {"season": season_end_year})
+
     def __create_euroleague_event(self, string_event, event_type, data_format,
                                   event_params):
         metadata = EventMetadata(
