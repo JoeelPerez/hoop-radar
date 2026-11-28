@@ -8,6 +8,7 @@ from common.file_system_event_layout import FileSystemEventLayout
 from deserialization.loader.file_system_event_loader import FileSystemEventLoader
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
+from model.match_id import MatchId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
 PAYLOAD = '{"name": "Dar\u00edo", "values":   [1,2]}'
@@ -26,12 +27,12 @@ class TestStorageLoaderRoundTrip(unittest.TestCase):
         self.loader = FileSystemEventLoader(self.layout)
         downloader = EuroleagueEventDownloader()
         self.downloads = {
-            "match_stats": lambda: downloader.download_stats_of_match("E2024_5"),
-            "team_players": lambda: downloader.download_team_players(team_id="MAD", season=2024),
+            "match_stats": lambda: downloader.download_stats_of_match(MatchId("euroleague", 2025, 5)),
+            "team_players": lambda: downloader.download_team_players(team_id="MAD", season_end_year=2025),
             "player_info": lambda: downloader.download_player_information("012656"),
             "team_info": lambda: downloader.download_team_information("MAD"),
             "league_info": lambda: downloader.download_league_information(),
-            "season_matches": lambda: downloader.download_season_matches(2024),
+            "season_matches": lambda: downloader.download_season_matches(2025),
         }
 
     def load_latest(self, event: Event):
@@ -92,7 +93,7 @@ class TestStorageLoaderRoundTrip(unittest.TestCase):
         self.storage.store_event(event)
 
         loaded = self.loader.load_latest_event(
-            "euroleague", "match_stats", {"season": "2024", "game_code": "5"})
+            "euroleague", "match_stats", {"season": "2025", "game_code": "5"})
 
         self.assertEqual(event.get_event_date(), loaded.get_event_date())
 

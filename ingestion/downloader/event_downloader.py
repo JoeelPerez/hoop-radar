@@ -1,16 +1,17 @@
 from abc import ABC, abstractmethod
 
 from common.events.event import Event
+from model.match_id import MatchId
 
 
 class EventDownloader(ABC):
 
     @abstractmethod
-    def download_stats_of_match(self, match_id) -> Event:
+    def download_stats_of_match(self, match_id: MatchId) -> Event:
         pass
 
     @abstractmethod
-    def download_team_players(self, team_id, season) -> Event:
+    def download_team_players(self, team_id, season_end_year) -> Event:
         pass
 
     @abstractmethod
@@ -26,9 +27,9 @@ class EventDownloader(ABC):
         pass
 
     @abstractmethod
-    def download_season_matches(self, season_start_year) -> Event:
+    def download_season_matches(self, season_end_year) -> Event:
         pass
 
     @abstractmethod
-    def download_season_information(self, season_start_year) -> Event:
+    def download_season_information(self, season_end_year) -> Event:
         pass

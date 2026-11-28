@@ -11,6 +11,7 @@ from common.config import (
 )
 from common.events.event import Event
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
+from model.match_id import MatchId
 
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
@@ -35,34 +36,27 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
         self.assertEqual(event_params, event.metadata.event_params)
 
     def test_download_stats_of_match(self):
-        event = self.downloader.download_stats_of_match("E2024_5")
+        event = self.downloader.download_stats_of_match(MatchId("euroleague", 2025, 5))
 
         self.get_requests.assert_called_once_with(
             f"{API}/v3/competitions/E/seasons/E2024/games/5/stats")
         self.assert_event(event, MATCH_STATS_EVENT_NAME, "json",
-                          {"season": 2024, "game_code": 5})
+                          {"season": 2025, "game_code": 5})
 
-    def test_download_stats_of_match_reads_season_and_number_from_the_match_id(self):
-        self.downloader.download_stats_of_match("E2023_122")
+    def test_download_stats_of_match_asks_the_api_for_the_year_the_season_starts(self):
+        self.downloader.download_stats_of_match(MatchId("euroleague", 2024, 122))
 
         self.get_requests.assert_called_once_with(
             f"{API}/v3/competitions/E/seasons/E2023/games/122/stats")
 
-    def test_download_stats_of_match_rejects_malformed_match_ids(self):
-        for match_id in ("E2024", "E2024_5_1", "U2024_5", "E2024_x"):
-            with self.subTest(match_id=match_id):
-                with self.assertRaises(ValueError):
-                    self.downloader.download_stats_of_match(match_id)
-        self.get_requests.assert_not_called()
-
     def test_download_team_players(self):
         event = self.downloader.download_team_players(
-            team_id="MAD", season=2024)
+            team_id="MAD", season_end_year=2025)
 
         self.get_requests.assert_called_once_with(
             f"{API}/v2/competitions/E/seasons/E2024/clubs/MAD/people")
         self.assert_event(event, TEAM_PLAYERS_EVENT_NAME, "json",
-                          {"season": 2024, "team_id": "MAD"})
+                          {"season": 2025, "team_id": "MAD"})
 
     def test_download_player_information(self):
         event = self.downloader.download_player_information(
@@ -89,16 +83,16 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
         self.assert_event(event, LEAGUE_INFORMATION_EVENT_NAME, "json", {})
 
     def test_download_season_matches(self):
-        event = self.downloader.download_season_matches(season_start_year=2024)
+        event = self.downloader.download_season_matches(season_end_year=2025)
 
         self.get_requests.assert_called_once_with(
             f"{API}/v1/results/", params={"seasonCode": "E2024"})
         self.assert_event(event, SEASON_MATCHES_EVENT_NAME, "xml",
-                          {"season": 2024})
+                          {"season": 2025})
 
     def test_download_season_information_is_not_implemented_yet(self):
         with self.assertRaisesRegex(NotImplementedError, "season information is not defined"):
-            self.downloader.download_season_information(season_start_year=2024)
+            self.downloader.download_season_information(season_end_year=2025)
 
         self.get_requests.assert_not_called()
 

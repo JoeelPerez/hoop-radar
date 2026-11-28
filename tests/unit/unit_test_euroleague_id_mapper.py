@@ -13,7 +13,7 @@ class TestEuroleagueIdMapper(unittest.TestCase):
         self.assertEqual("euroleague", self.mapper.get_generic_id("E2023_97").league)
 
     def test_generic_id_uses_the_year_the_season_ends(self):
-        self.assertEqual(2024, self.mapper.get_generic_id("E2023_97").season)
+        self.assertEqual(2024, self.mapper.get_generic_id("E2023_97").season_end_year)
 
     def test_generic_id_takes_the_match_number_as_an_integer(self):
         self.assertEqual(97, self.mapper.get_generic_id("E2023_97").match_number)

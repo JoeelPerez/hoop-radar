@@ -46,7 +46,7 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
             return self._build_match(
                 source_league=event.get_league_event(),
                 game_id=self._ID_MAPPER.get_generic_id(game_code),
-                season_end_year=self._to_season_end_year(event),
+                season_end_year=self._get_season_end_year(event),
                 home_team_id=game_xml_reader.text_on_tag(self._HOME_TEAM_CODE_XML_TAG),
                 away_team_id=game_xml_reader.text_on_tag(self._AWAY_TEAM_CODE_XML_TAG),
                 played=self._parse_played(game_xml_reader.text_on_tag(self._PLAYED_XML_TAG)),
@@ -64,11 +64,11 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
         if not game_code.startswith(f"{self._COMPETITION_CODE}{self._get_season_start_year(event)}_"):
             raise ValueError("the game code does not belong to the season of the event.")
 
-    def _to_season_end_year(self, event: Event) -> int:
-        return self._get_season_start_year(event) + 1
+    def _get_season_end_year(self, event: Event) -> int:
+        return int(event.get_event_params()["season"])
 
     def _get_season_start_year(self, event: Event) -> int:
-        return int(event.get_event_params()["season"])
+        return int(event.get_event_params()["season"]) - 1
 
     def _parse_played(self, text: str) -> bool:
         if text not in ("true", "false"):

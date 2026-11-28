@@ -37,7 +37,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
     def setUp(self):
         self.parser = EuroleagueSeasonMatchesParser()
 
-    def build_event(self, payload, season=2023):
+    def build_event(self, payload, season=2024):
         metadata = EventMetadata(
             source_league="euroleague",
             event_type=SEASON_MATCHES_EVENT_NAME,
@@ -45,7 +45,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
             event_params={"season": season})
         return Event(payload, metadata, event_date=1700000000.5)
 
-    def parse(self, *games, season=2023):
+    def parse(self, *games, season=2024):
         return self.parser.parse_event(self.build_event(results_xml(*games), season))
 
     def parse_single(self, **overrides):
@@ -76,7 +76,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
         self.assertEqual([], self.parse())
 
     def test_season_year_is_the_year_the_season_ends(self):
-        matches = self.parse(game_xml(gamecode="E2024_97"), season=2024)
+        matches = self.parse(game_xml(gamecode="E2024_97"), season=2025)
 
         self.assertEqual(2025, matches[0].season_end_year)
 
@@ -133,6 +133,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
             ("missing awaycode", game_xml(awaycode=None)),
             ("missing played", game_xml(played=None)),
             ("does not belong to the season", game_xml(gamecode="E2022_97")),
+            ("does not belong to the season", game_xml(gamecode="E2024_97")),
             ("does not belong to the season", game_xml(gamecode="E20230_97")),
             ("does not belong to the season", game_xml(gamecode="U2023_97")),
             ("does not belong to the season", game_xml(gamecode="E2023")),

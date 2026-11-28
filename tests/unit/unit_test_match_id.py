@@ -8,7 +8,7 @@ class TestMatchId(unittest.TestCase):
 
     def test_ids_with_the_same_values_are_equal_and_share_hash(self):
         first = MatchId("euroleague", 2024, 97)
-        second = MatchId(league="euroleague", season=2024, match_number=97)
+        second = MatchId(league="euroleague", season_end_year=2024, match_number=97)
 
         self.assertEqual(first, second)
         self.assertEqual(hash(first), hash(second))
@@ -23,7 +23,7 @@ class TestMatchId(unittest.TestCase):
 
     def test_is_immutable(self):
         with self.assertRaises(FrozenInstanceError):
-            MatchId("euroleague", 2024, 97).season = 2025
+            MatchId("euroleague", 2024, 97).season_end_year = 2025
 
     def test_to_string_joins_the_fields(self):
         self.assertEqual("euroleague_2024_97", MatchId("euroleague", 2024, 97).to_string())

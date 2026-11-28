@@ -3,6 +3,7 @@ from euroleague_api.utils import get_requests
 
 from common.config import *
 from common.events.event import Event, EventMetadata
+from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from ingestion.downloader.event_downloader import EventDownloader
 
 
@@ -12,31 +13,23 @@ class EuroleagueEventDownloader(EventDownloader):
 
     def __init__(self):
         self.__api = EuroLeagueData("E")
+        self.id_mapper = EuroleagueIdMapper()
 
     def download_stats_of_match(self, match_id) -> Event:
-        season = self._season_from(match_id)
-        match_number = self._match_number_from(match_id)
-        url = self.__api.make_season_game_url(season, match_number,"stats")
+        url = self.__api.make_season_game_url(self._get_season_start_year(match_id.season_end_year),
+                                              match_id.match_number,"stats")
         response = get_requests(url)
         return self.__create_euroleague_event(
             response.text, MATCH_STATS_EVENT_NAME, "json",
-            {"season": season, "game_code": match_number})
+            {"season": match_id.season_end_year, "game_code": match_id.match_number})
 
-    def _season_from(self, match_id) -> int:
-        season_part, _ = match_id.split("_")
-        return int(season_part.removeprefix(self.__api.competition))
-
-    def _match_number_from(self, match_id) -> int:
-        _, match_number = match_id.split("_")
-        return int(match_number)
-
-    def download_team_players(self, team_id, season) -> Event:
-        url = (f"{self.__api.url_v2}/seasons/{self.__api.competition}{season}"
+    def download_team_players(self, team_id, season_end_year) -> Event:
+        url = (f"{self.__api.url_v2}/seasons/{self.__api.competition}{self._get_season_start_year(season_end_year)}"
                f"/clubs/{team_id}/people")
         response = get_requests(url)
         return self.__create_euroleague_event(
             response.text, TEAM_PLAYERS_EVENT_NAME, "json",
-            {"season": season, "team_id": team_id})
+            {"season": season_end_year, "team_id": team_id})
 
     def download_player_information(self, player_id) -> Event:
         url = f"{self.__api.BASE_URL}/{self.__api.V2}/people/{player_id}"
@@ -55,14 +48,14 @@ class EuroleagueEventDownloader(EventDownloader):
         return self.__create_euroleague_event(
             response.text, LEAGUE_INFORMATION_EVENT_NAME, "json", {})
 
-    def download_season_matches(self, season_start_year) -> Event:
+    def download_season_matches(self, season_end_year) -> Event:
         response = get_requests(
             self.__api.url_v1,
-            params={"seasonCode": f"{self.__api.competition}{season_start_year}"})
+            params={"seasonCode": f"{self.__api.competition}{self._get_season_start_year(season_end_year)}"})
         return self.__create_euroleague_event(
-            response.text, SEASON_MATCHES_EVENT_NAME, "xml", {"season": season_start_year})
+            response.text, SEASON_MATCHES_EVENT_NAME, "xml", {"season": season_end_year})
 
-    def download_season_information(self, season_start_year) -> Event:
+    def download_season_information(self, season_end_year) -> Event:
 
         # TODO Find the source of the information of a season (name, dates...), which is not in the matches list
 
@@ -76,3 +69,6 @@ class EuroleagueEventDownloader(EventDownloader):
             data_format=data_format,
             event_params={**event_params})
         return Event(string_event, metadata)
+
+    def _get_season_start_year(self, season_end_year):
+        return season_end_year - 1
