@@ -29,7 +29,7 @@ class TestEuroleagueEventDownloaderIntegration(unittest.TestCase):
         self.assertTrue(players)
         for player in players:
             self.assertEqual("MAD", player["club"]["code"])
-            self.assertEqual("E2024", player["season"]["code"])
+            self.assertEqual(f"E{CLOSED_SEASON - 1}", player["season"]["code"])
             self.assertIn("birthDate", player["person"])
 
     def test_download_player_information(self):
