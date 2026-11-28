@@ -1,12 +1,10 @@
 import unittest
-from datetime import datetime
 
 from common.config import SEASON_MATCHES_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
 from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
 from deserialization.parser.euroleague.euroleague_season_matches_paser import EuroleagueSeasonMatchesParser
-from model.match import Match
 from model.match_id import MatchId
 
 FIRST_GAME = {
@@ -48,9 +46,6 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
     def parse(self, *games, season=2024):
         return self.parser.parse_event(self.build_event(results_xml(*games), season))
 
-    def parse_single(self, **overrides):
-        return self.parse(game_xml(**overrides))[0]
-
     def assert_rejected(self, regex, *games):
         with self.assertRaisesRegex(EventParseError, regex):
             self.parse(*games)
@@ -58,104 +53,68 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
     def test_handles_season_matches_events(self):
         self.assertEqual(SEASON_MATCHES_EVENT_NAME, self.parser.event_type)
 
-    def test_parses_a_played_game(self):
-        match = self.parse_single()
-
-        self.assertEqual(
-            Match(source_league="euroleague", id=MatchId("euroleague", 2024, 97), season_end_year=2024,
-                  home_team_id="RED", away_team_id="IST", played=True, competition_phase="RS",
-                  scheduled_at=datetime(2023, 12, 1, 20, 0), home_score=97, away_score=83),
-            match)
+    def test_parses_the_id_of_a_game(self):
+        self.assertEqual([MatchId("euroleague", 2024, 97)], self.parse(game_xml()))
 
     def test_keeps_the_order_of_the_games(self):
-        matches = self.parse(game_xml(), game_xml(SECOND_GAME))
+        ids = self.parse(game_xml(SECOND_GAME), game_xml())
 
-        self.assertEqual([MatchId("euroleague", 2024, 97), MatchId("euroleague", 2024, 122)], [match.id for match in matches])
+        self.assertEqual([MatchId("euroleague", 2024, 122), MatchId("euroleague", 2024, 97)], ids)
 
-    def test_returns_no_matches_for_a_season_without_games(self):
+    def test_returns_no_ids_for_a_season_without_games(self):
         self.assertEqual([], self.parse())
 
     def test_season_year_is_the_year_the_season_ends(self):
-        matches = self.parse(game_xml(gamecode="E2024_97"), season=2025)
+        self.assertEqual([MatchId("euroleague", 2025, 97)],
+                         self.parse(game_xml(gamecode="E2024_97"), season=2025))
 
-        self.assertEqual(2025, matches[0].season_end_year)
+    def test_trims_whitespace_around_the_game_code(self):
+        self.assertEqual([MatchId("euroleague", 2024, 97)], self.parse(game_xml(gamecode=" E2023_97\n")))
 
-    def test_parses_an_unplayed_game_without_scores(self):
-        match = self.parse_single(played="false", homescore=None, awayscore=None)
-
-        self.assertFalse(match.played)
-        self.assertIsNone(match.home_score)
-        self.assertIsNone(match.away_score)
-
-    def test_parses_an_unplayed_game_with_empty_score_elements(self):
-        match = self.parse_single(played="false", homescore="", awayscore="")
-
-        self.assertIsNone(match.home_score)
-        self.assertIsNone(match.away_score)
-
-    def test_parses_scheduled_dates_of_every_month_independently_of_the_locale(self):
-        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        for number, name in enumerate(months, start=1):
-            with self.subTest(month=name):
-                match = self.parse_single(date=f"{name} 09, 2024", time="18:30")
-
-                self.assertEqual(datetime(2024, number, 9, 18, 30), match.scheduled_at)
-
-    def test_scheduled_at_is_none_when_the_game_has_no_date_or_no_time(self):
-        for overrides in ({"date": None, "time": None}, {"date": None}, {"time": None}):
-            with self.subTest(overrides=overrides):
-                self.assertIsNone(self.parse_single(**overrides).scheduled_at)
-
-    def test_competition_phase_is_none_when_missing(self):
-        self.assertIsNone(self.parse_single(round=None).competition_phase)
-
-    def test_trims_whitespace_around_values(self):
-        match = self.parse_single(homecode="  RED ", gamecode=" E2023_97\n")
-
-        self.assertEqual("RED", match.home_team_id)
-        self.assertEqual(MatchId("euroleague", 2024, 97), match.id)
+    def test_only_the_game_code_is_needed(self):
+        self.assertEqual([MatchId("euroleague", 2024, 97)],
+                         self.parse("<game><gamecode>E2023_97</gamecode></game>"))
 
     def test_is_reachable_through_the_euroleague_dispatcher(self):
         event = self.build_event(results_xml(game_xml(), game_xml(SECOND_GAME)))
 
-        matches = EuroleagueEventParserDispatcher().parse_event(event)
+        ids = EuroleagueEventParserDispatcher().parse_event(event)
 
-        self.assertEqual([MatchId("euroleague", 2024, 97), MatchId("euroleague", 2024, 122)], [match.id for match in matches])
+        self.assertEqual([MatchId("euroleague", 2024, 97), MatchId("euroleague", 2024, 122)], ids)
 
     def test_rejects_an_unexpected_root_element(self):
         with self.assertRaisesRegex(EventParseError, "root element is 'games'"):
             self.parser.parse_event(self.build_event("<games></games>"))
 
-    def test_rejects_games_with_missing_or_malformed_data(self):
+    def test_rejects_games_with_a_missing_or_malformed_game_code(self):
         cases = [
             ("missing gamecode", game_xml(gamecode=None)),
-            ("missing homecode", game_xml(homecode=None)),
-            ("missing awaycode", game_xml(awaycode=None)),
-            ("missing played", game_xml(played=None)),
             ("does not belong to the season", game_xml(gamecode="E2022_97")),
             ("does not belong to the season", game_xml(gamecode="E2024_97")),
             ("does not belong to the season", game_xml(gamecode="E20230_97")),
-            ("does not belong to the season", game_xml(gamecode="U2023_97")),
-            ("does not belong to the season", game_xml(gamecode="E2023")),
-            ("played 'yes' is not", game_xml(played="yes")),
-            ("invalid literal.*'abc'", game_xml(homescore="abc")),
-            ("Foo", game_xml(date="Foo 01, 2023")),
+            ("invalid literal.*'U2023'", game_xml(gamecode="U2023_97")),
+            ("not enough values to unpack", game_xml(gamecode="E2023")),
+            ("too many values to unpack", game_xml(gamecode="E2023_97_1")),
+            ("invalid literal.*'x'", game_xml(gamecode="E2023_x")),
         ]
         for regex, game in cases:
             with self.subTest(regex=regex, game=game):
                 self.assert_rejected(regex, game)
 
     def test_names_the_game_that_failed(self):
-        self.assert_rejected("game E2023_122: .*played 'maybe'", game_xml(), game_xml(SECOND_GAME, played="maybe"))
+        self.assert_rejected("game E2022_122: .*does not belong", game_xml(), game_xml(SECOND_GAME, gamecode="E2022_122"))
+
+    def test_names_an_unknown_game_when_the_game_code_is_missing(self):
+        self.assert_rejected("game <unknown>: ", game_xml(gamecode=None))
 
     def test_error_carries_the_event_and_the_reason(self):
-        event = self.build_event(results_xml(game_xml(played="maybe")))
+        event = self.build_event(results_xml(game_xml(gamecode="E2022_97")))
 
         with self.assertRaises(EventParseError) as context:
             self.parser.parse_event(event)
 
         self.assertIs(event, context.exception.event)
-        self.assertIn("maybe", context.exception.reason)
+        self.assertIn("E2022_97", context.exception.reason)
 
 
 if __name__ == "__main__":
