@@ -12,7 +12,7 @@ class EuroleagueIdMapper(IdMapper):
     def get_generic_match_id(self, league_match_id):
         season_part, match_number = league_match_id.split(self._SEPARATOR)
         season_start_year = int(season_part.removeprefix(self.COMPETITION_CODE))
-        return MatchId(EUROLEAGUE_SOURCE_IDENTIFIER, season_start_year + 1, int(match_number))
+        return MatchId(EUROLEAGUE_SOURCE_IDENTIFIER, season_start_year + 1, match_number)
 
     def get_league_match_id(self, generic_match_id):
         season_start_year = generic_match_id.season_end_year - 1
@@ -22,4 +22,4 @@ class EuroleagueIdMapper(IdMapper):
         return TeamId(EUROLEAGUE_SOURCE_IDENTIFIER, league_team_id)
 
     def get_league_team_id(self, generic_team_id):
-        return generic_team_id.team_id
+        return generic_team_id.team_code

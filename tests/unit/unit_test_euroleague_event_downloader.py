@@ -39,15 +39,15 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
         self.assertEqual(event_params, event.metadata.event_params)
 
     def test_download_stats_of_match(self):
-        event = self.downloader.download_stats_of_match(MatchId("euroleague", 2025, 5))
+        event = self.downloader.download_stats_of_match(MatchId("euroleague", 2025, "5"))
 
         self.get_requests.assert_called_once_with(
             f"{API}/v3/competitions/E/seasons/E2024/games/5/stats")
         self.assert_event(event, MATCH_STATS_EVENT_NAME, "json",
-                          {"season": 2025, "game_code": 5})
+                          {"season": 2025, "game_code": "5"})
 
     def test_download_stats_of_match_asks_the_api_for_the_year_the_season_starts(self):
-        self.downloader.download_stats_of_match(MatchId("euroleague", 2024, 122))
+        self.downloader.download_stats_of_match(MatchId("euroleague", 2024, "122"))
 
         self.get_requests.assert_called_once_with(
             f"{API}/v3/competitions/E/seasons/E2023/games/122/stats")

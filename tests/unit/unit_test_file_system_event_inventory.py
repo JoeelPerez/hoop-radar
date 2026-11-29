@@ -38,43 +38,43 @@ class TestFileSystemEventInventory(unittest.TestCase):
         self.store(season=2024, game_code=5)
         self.store(season=2024, game_code=97)
 
-        self.assertEqual({MatchId("euroleague", 2024, 5), MatchId("euroleague", 2024, 97)},
+        self.assertEqual({MatchId("euroleague", 2024, "5"), MatchId("euroleague", 2024, "97")},
                          self.inventory.match_stats_in_inventory(2024))
 
-    def test_match_numbers_are_integers(self):
+    def test_match_numbers_are_text(self):
         self.store(season=2024, game_code=97)
 
         (match_id,) = self.inventory.match_stats_in_inventory(2024)
 
-        self.assertIsInstance(match_id.match_number, int)
+        self.assertIsInstance(match_id.match_number, str)
         self.assertIsInstance(match_id.season_end_year, int)
 
     def test_a_match_downloaded_several_times_appears_once(self):
         self.store(season=2024, game_code=5, event_date=1000.0)
         self.store(season=2024, game_code=5, event_date=2000.0)
 
-        self.assertEqual({MatchId("euroleague", 2024, 5)}, self.inventory.match_stats_in_inventory(2024))
+        self.assertEqual({MatchId("euroleague", 2024, "5")}, self.inventory.match_stats_in_inventory(2024))
 
     def test_ignores_other_seasons(self):
         self.store(season=2023, game_code=5)
         self.store(season=2024, game_code=6)
 
-        self.assertEqual({MatchId("euroleague", 2024, 6)}, self.inventory.match_stats_in_inventory(2024))
-        self.assertEqual({MatchId("euroleague", 2023, 5)}, self.inventory.match_stats_in_inventory(2023))
+        self.assertEqual({MatchId("euroleague", 2024, "6")}, self.inventory.match_stats_in_inventory(2024))
+        self.assertEqual({MatchId("euroleague", 2023, "5")}, self.inventory.match_stats_in_inventory(2023))
 
     def test_ignores_other_leagues(self):
         self.store(league="nba", season=2024, game_code=5)
         self.store(league="euroleague", season=2024, game_code=6)
 
-        self.assertEqual({MatchId("euroleague", 2024, 6)}, self.inventory.match_stats_in_inventory(2024))
-        self.assertEqual({MatchId("nba", 2024, 5)},
+        self.assertEqual({MatchId("euroleague", 2024, "6")}, self.inventory.match_stats_in_inventory(2024))
+        self.assertEqual({MatchId("nba", 2024, "5")},
                          FileSystemEventInventory(self.layout, "nba").match_stats_in_inventory(2024))
 
     def test_ignores_other_event_types(self):
         self.store(event_type=SEASON_MATCHES_EVENT_NAME, season=2024)
         self.store(season=2024, game_code=6)
 
-        self.assertEqual({MatchId("euroleague", 2024, 6)}, self.inventory.match_stats_in_inventory(2024))
+        self.assertEqual({MatchId("euroleague", 2024, "6")}, self.inventory.match_stats_in_inventory(2024))
 
     def test_ignores_files_that_are_not_events(self):
         self.store(season=2024, game_code=6)
@@ -83,7 +83,7 @@ class TestFileSystemEventInventory(unittest.TestCase):
         (season_folder / "7.json").write_text("{}")
         (season_folder / "8_123.json").mkdir()
 
-        self.assertEqual({MatchId("euroleague", 2024, 6)}, self.inventory.match_stats_in_inventory(2024))
+        self.assertEqual({MatchId("euroleague", 2024, "6")}, self.inventory.match_stats_in_inventory(2024))
 
     def test_recognizes_the_matches_stored_by_the_downloader_with_the_ids_the_mapper_creates(self):
         mapper = EuroleagueIdMapper()

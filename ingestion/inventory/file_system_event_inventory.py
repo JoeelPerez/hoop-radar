@@ -23,4 +23,4 @@ class FileSystemEventInventory(EventInventory):
     def match_stats_in_inventory(self, season_end_year):
         matches_number =  self.layout.find_files_in_folder(self.league, MATCH_STATS_EVENT_NAME,
                                                 {"season": season_end_year})
-        return {MatchId(self.league, season_end_year, int(match)) for match in matches_number}
+        return {MatchId(self.league, season_end_year, match) for match in matches_number}

@@ -19,7 +19,7 @@ class TestEuroleagueEventDownloaderIntegration(unittest.TestCase):
         self.downloader = EuroleagueEventDownloader()
 
     def test_download_stats_of_match(self):
-        event = self.downloader.download_stats_of_match(MatchId("euroleague", CLOSED_SEASON, 1))
+        event = self.downloader.download_stats_of_match(MatchId("euroleague", CLOSED_SEASON, "1"))
         data = json.loads(event.event_string)
         self.assertTrue(data)
 

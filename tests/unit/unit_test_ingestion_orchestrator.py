@@ -25,7 +25,7 @@ API = "https://api-live.euroleague.net"
 
 
 def match_id(number):
-    return MatchId("euroleague", 2024, number)
+    return MatchId("euroleague", 2024, str(number))
 
 
 def game(code, number):

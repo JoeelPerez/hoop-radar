@@ -54,25 +54,25 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
         self.assertEqual(SEASON_MATCHES_EVENT_NAME, self.parser.event_type)
 
     def test_parses_the_id_of_a_game(self):
-        self.assertEqual([MatchId("euroleague", 2024, 97)], self.parse(game_xml()))
+        self.assertEqual([MatchId("euroleague", 2024, "97")], self.parse(game_xml()))
 
     def test_keeps_the_order_of_the_games(self):
         ids = self.parse(game_xml(SECOND_GAME), game_xml())
 
-        self.assertEqual([MatchId("euroleague", 2024, 122), MatchId("euroleague", 2024, 97)], ids)
+        self.assertEqual([MatchId("euroleague", 2024, "122"), MatchId("euroleague", 2024, "97")], ids)
 
     def test_returns_no_ids_for_a_season_without_games(self):
         self.assertEqual([], self.parse())
 
     def test_season_year_is_the_year_the_season_ends(self):
-        self.assertEqual([MatchId("euroleague", 2025, 97)],
+        self.assertEqual([MatchId("euroleague", 2025, "97")],
                          self.parse(game_xml(gamecode="E2024_97"), season=2025))
 
     def test_trims_whitespace_around_the_game_code(self):
-        self.assertEqual([MatchId("euroleague", 2024, 97)], self.parse(game_xml(gamecode=" E2023_97\n")))
+        self.assertEqual([MatchId("euroleague", 2024, "97")], self.parse(game_xml(gamecode=" E2023_97\n")))
 
     def test_only_the_game_code_is_needed(self):
-        self.assertEqual([MatchId("euroleague", 2024, 97)],
+        self.assertEqual([MatchId("euroleague", 2024, "97")],
                          self.parse("<game><gamecode>E2023_97</gamecode></game>"))
 
     def test_is_reachable_through_the_euroleague_dispatcher(self):
@@ -80,7 +80,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
 
         ids = EuroleagueEventParserDispatcher().parse_event(event)
 
-        self.assertEqual([MatchId("euroleague", 2024, 97), MatchId("euroleague", 2024, 122)], ids)
+        self.assertEqual([MatchId("euroleague", 2024, "97"), MatchId("euroleague", 2024, "122")], ids)
 
     def test_rejects_an_unexpected_root_element(self):
         with self.assertRaisesRegex(EventParseError, "root element is 'games'"):
@@ -95,7 +95,6 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
             ("invalid literal.*'U2023'", game_xml(gamecode="U2023_97")),
             ("not enough values to unpack", game_xml(gamecode="E2023")),
             ("too many values to unpack", game_xml(gamecode="E2023_97_1")),
-            ("invalid literal.*'x'", game_xml(gamecode="E2023_x")),
         ]
         for regex, game in cases:
             with self.subTest(regex=regex, game=game):
