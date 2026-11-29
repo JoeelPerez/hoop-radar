@@ -26,7 +26,7 @@ class EuroleagueSeasonMatchesParser(SeasonMatchesParser):
 
     def _parse_game_id(self, game_xml_reader: XmlElementReader, season_end_year: int, event: Event) -> MatchId:
         try:
-            match_id = self._ID_MAPPER.get_generic_id(game_xml_reader.text_on_tag(self._GAME_CODE_XML_TAG))
+            match_id = self._ID_MAPPER.get_generic_match_id(game_xml_reader.text_on_tag(self._GAME_CODE_XML_TAG))
             self._ensure_match_belongs_to_season(match_id, season_end_year)
             return match_id
         except ValueError as error:
