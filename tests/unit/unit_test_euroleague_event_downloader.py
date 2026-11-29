@@ -13,6 +13,7 @@ from common.config import (
 from common.events.event import Event
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 
@@ -62,12 +63,18 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
 
     def test_download_player_information(self):
         event = self.downloader.download_player_information(
-            player_id="012656")
+            player_id=PlayerId("euroleague", "012656"))
 
         self.get_requests.assert_called_once_with(
             f"{API}/v2/people/012656")
         self.assert_event(event, PLAYERS_INFORMATION_EVENT_NAME, "json",
                           {"player_id": "012656"})
+
+    def test_download_player_information_accepts_codes_made_of_letters(self):
+        event = self.downloader.download_player_information(PlayerId("euroleague", "TGB"))
+
+        self.get_requests.assert_called_once_with(f"{API}/v2/people/TGB")
+        self.assert_event(event, PLAYERS_INFORMATION_EVENT_NAME, "json", {"player_id": "TGB"})
 
     def test_download_team_information(self):
         event = self.downloader.download_team_information(team_id=TeamId("euroleague", "MAD"))

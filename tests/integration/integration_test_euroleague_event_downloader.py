@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ElementTree
 
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 CLOSED_SEASON = 2024
@@ -34,7 +35,7 @@ class TestEuroleagueEventDownloaderIntegration(unittest.TestCase):
             self.assertIn("birthDate", player["person"])
 
     def test_download_player_information(self):
-        event = self.downloader.download_player_information(player_id="012656")
+        event = self.downloader.download_player_information(player_id=PlayerId("euroleague", "012656"))
 
         person = json.loads(event.event_string)
         self.assertEqual("012656", person["code"])

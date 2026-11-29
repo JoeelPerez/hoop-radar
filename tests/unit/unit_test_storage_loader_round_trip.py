@@ -9,6 +9,7 @@ from deserialization.loader.file_system_event_loader import FileSystemEventLoade
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
@@ -30,7 +31,7 @@ class TestStorageLoaderRoundTrip(unittest.TestCase):
         self.downloads = {
             "match_stats": lambda: downloader.download_stats_of_match(MatchId("euroleague", 2025, 5)),
             "team_players": lambda: downloader.download_players_in_team(team_id=TeamId("euroleague", "MAD"), season_end_year=2025),
-            "player_info": lambda: downloader.download_player_information("012656"),
+            "player_info": lambda: downloader.download_player_information(PlayerId("euroleague", "012656")),
             "team_info": lambda: downloader.download_team_information(TeamId("euroleague", "MAD")),
             "league_info": lambda: downloader.download_league_information(),
             "season_matches": lambda: downloader.download_matches_in_season(2025),

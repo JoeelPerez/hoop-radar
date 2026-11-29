@@ -3,6 +3,7 @@ from ingestion.downloader.event_downloader import EventDownloader
 from ingestion.inventory.event_inventory import EventInventory
 from ingestion.storage.event_storage import EventStorage
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 
@@ -25,7 +26,9 @@ class IngestionOrchestrator:
         self.ingest_teams([team_id for team_id in season_teams_ids if team_id not in inventory_team_ids])
 
         for team_id in season_teams_ids:
-            self.ingest_players_in_team(season_end_year, team_id)
+            team_players_id = self.ingest_players_in_team(season_end_year, team_id)
+            inventory_players_id = self.inventory.players_in_inventory()
+            self.ingest_players([player_id for player_id in team_players_id if player_id not in inventory_players_id])
 
     def ingest_players_in_team(self, season_end_year: int, team_id):
         team_players_event = self.downloader.download_players_in_team(team_id, season_end_year)
@@ -55,6 +58,13 @@ class IngestionOrchestrator:
     def ingest_team(self, team_id: TeamId):
         team_information_event = self.downloader.download_team_information(team_id)
         self.storage.store_event(team_information_event)
+
+    def ingest_players(self, player_ids: list[PlayerId]):
+        return self._ingest_each(player_ids, self.ingest_player)
+
+    def ingest_player(self, player_id: PlayerId):
+        player_information_event = self.downloader.download_player_information(player_id)
+        self.storage.store_event(player_information_event)
 
     def _ingest_each(self, ids, function):
         downloaded_ids, failed_ids = [], []

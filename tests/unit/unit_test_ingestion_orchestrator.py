@@ -16,6 +16,7 @@ from ingestion.ingestion_orchestrator import IngestionOrchestrator
 from ingestion.inventory.file_system_event_inventory import FileSystemEventInventory
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
@@ -35,6 +36,10 @@ def game(code, number):
 
 def team_id(code):
     return TeamId("euroleague", code)
+
+
+def player_id(code):
+    return PlayerId("euroleague", code)
 
 
 def season_teams(*codes):
@@ -61,7 +66,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
                 return Mock(text=json.dumps({"url": url}))
             if url.endswith("/clubs"):
                 return Mock(text=self.season_teams_body)
-            if "/clubs/" in url:
+            if "/clubs/" in url or "/people/" in url:
                 return Mock(text=json.dumps({"url": url}))
             return Mock(text=self.season_matches_body)
 
@@ -100,6 +105,15 @@ class TestIngestionOrchestrator(unittest.TestCase):
 
     def team_urls(self):
         return [url for url, _ in self.requests if "/clubs/" in url]
+
+    def player_url(self, code):
+        return f"{API}/v2/people/{code}"
+
+    def player_urls(self):
+        return [url for url, _ in self.requests if "/people/" in url]
+
+    def load_player(self, code):
+        return self.loader.load_latest_event("euroleague", "player_info", {"player_id": code})
 
     def load_team(self, code):
         return self.loader.load_latest_event("euroleague", "team_info", {"team_id": code})
@@ -348,6 +362,94 @@ class TestIngestionOrchestrator(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "API down"):
             self.orchestrator.ingest_team(team_id("MAD"))
+
+    def test_ingest_players_downloads_and_stores_the_information_of_the_given_players(self):
+        result, _ = self.run_quietly(self.orchestrator.ingest_players, [player_id("010623"), player_id("TGB")])
+
+        self.assertEqual([self.player_url("010623"), self.player_url("TGB")], self.player_urls())
+        self.assertEqual(([player_id("010623"), player_id("TGB")], []), result)
+        self.assertIsInstance(self.load_player("010623"), Event)
+
+    def test_ingest_players_stores_the_information_of_every_player_under_its_own_identity(self):
+        self.run_quietly(self.orchestrator.ingest_players, [player_id("010623"), player_id("TGB")])
+
+        for code in ("010623", "TGB"):
+            with self.subTest(player_code=code):
+                self.assertEqual(self.player_url(code), json.loads(self.load_player(code).event_string)["url"])
+
+    def test_ingest_players_stores_nothing_else(self):
+        self.run_quietly(self.orchestrator.ingest_players, [player_id("010623"), player_id("TGB")])
+
+        self.assertEqual(2, len(self.stored_files()))
+
+    def test_ingest_players_downloads_the_players_even_if_they_were_already_downloaded(self):
+        self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")])
+
+        result, _ = self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")])
+
+        self.assertEqual(([player_id("TGB")], []), result)
+        self.assertEqual(2, len(self.loader.load_all_events("euroleague", "player_info", {"player_id": "TGB"})))
+
+    def test_ingest_players_without_players_does_nothing(self):
+        result, _ = self.run_quietly(self.orchestrator.ingest_players, [])
+
+        self.assertEqual(([], []), result)
+        self.assertEqual([], self.requests)
+
+    def test_a_player_that_fails_does_not_stop_the_rest(self):
+        self.failing_urls = {self.player_url("010623")}
+
+        result, _ = self.run_quietly(self.orchestrator.ingest_players, [player_id("010623"), player_id("TGB")])
+
+        self.assertEqual(([player_id("TGB")], [player_id("010623")]), result)
+        self.assertIsInstance(self.load_player("TGB"), Event)
+
+    def test_a_player_that_fails_is_not_stored(self):
+        self.failing_urls = {self.player_url("010623")}
+
+        self.run_quietly(self.orchestrator.ingest_players, [player_id("010623"), player_id("TGB")])
+
+        player_folder = self.layout.root / "euroleague" / "player_info"
+        self.assertEqual(["TGB"], [path.name.split("_")[0] for path in player_folder.iterdir()])
+
+    def test_a_player_that_failed_can_be_ingested_later(self):
+        self.failing_urls = {self.player_url("TGB")}
+        self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")])
+        self.failing_urls = set()
+
+        result, _ = self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")])
+
+        self.assertEqual(([player_id("TGB")], []), result)
+        self.assertIsInstance(self.load_player("TGB"), Event)
+
+    def test_a_player_failure_reports_the_player_and_the_cause(self):
+        self.failing_urls = {self.player_url("TGB")}
+
+        _, output = self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")])
+
+        self.assertIn("euroleague_TGB", output)
+        self.assertIn("API down", output)
+
+    def test_ingest_players_prints_how_many_players_were_downloaded_and_failed(self):
+        self.failing_urls = {self.player_url("010623"), self.player_url("006540")}
+
+        _, output = self.run_quietly(self.orchestrator.ingest_players,
+                                     [player_id("010623"), player_id("006540"), player_id("TGB")])
+
+        self.assertIn("Downloaded: 1", output)
+        self.assertIn("Failed: 2", output)
+
+    def test_ingest_player_downloads_and_stores_the_information_of_that_player(self):
+        self.orchestrator.ingest_player(player_id("010623"))
+
+        self.assertEqual([(self.player_url("010623"), None)], self.requests)
+        self.assertIsInstance(self.load_player("010623"), Event)
+
+    def test_ingest_player_lets_the_failure_through(self):
+        self.failing_urls = {self.player_url("010623")}
+
+        with self.assertRaisesRegex(RuntimeError, "API down"):
+            self.orchestrator.ingest_player(player_id("010623"))
 
 
 if __name__ == "__main__":
