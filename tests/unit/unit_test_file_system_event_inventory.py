@@ -84,12 +84,12 @@ class TestFileSystemEventInventory(unittest.TestCase):
 
     def test_recognizes_the_matches_stored_by_the_downloader_with_the_ids_the_mapper_creates(self):
         mapper = EuroleagueIdMapper()
-        match_id = mapper.get_generic_id("E2023_97")
+        match_id = mapper.get_generic_match_id("E2023_97")
         with patch(GET_REQUESTS, return_value=Mock(text="{}")):
             self.storage.store_event(EuroleagueEventDownloader().download_stats_of_match(match_id))
 
         self.assertIn(match_id, self.inventory.match_stats_in_inventory(match_id.season_end_year))
-        self.assertNotIn(mapper.get_generic_id("E2023_98"), self.inventory.match_stats_in_inventory(2024))
+        self.assertNotIn(mapper.get_generic_match_id("E2023_98"), self.inventory.match_stats_in_inventory(2024))
 
 
 if __name__ == "__main__":
