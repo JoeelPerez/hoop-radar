@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from common.events.event import Event
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 
@@ -16,7 +17,7 @@ class EventDownloader(ABC):
         pass
 
     @abstractmethod
-    def download_player_information(self, player_id) -> Event:
+    def download_player_information(self, player_id: PlayerId) -> Event:
         pass
 
     @abstractmethod
