@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from common.config import (MATCH_STATS_EVENT_NAME, SEASON_MATCHES_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME,
-                           TEAM_PLAYERS_EVENT_NAME)
+from common.config import (MATCH_STATS_EVENT_NAME, PLAYERS_INFORMATION_EVENT_NAME, SEASON_MATCHES_EVENT_NAME,
+                           TEAM_INFORMATION_EVENT_NAME, TEAM_PLAYERS_EVENT_NAME)
 from common.events.event import Event, EventMetadata
 from common.file_system_event_layout import FileSystemEventLayout
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
@@ -12,6 +12,7 @@ from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDown
 from ingestion.inventory.file_system_event_inventory import FileSystemEventInventory
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
@@ -142,6 +143,65 @@ class TestFileSystemEventInventory(unittest.TestCase):
 
         self.assertIn(team_id, self.inventory.teams_in_inventory())
         self.assertNotIn(TeamId("euroleague", "RED"), self.inventory.teams_in_inventory())
+
+    def store_player(self, league="euroleague", event_type=PLAYERS_INFORMATION_EVENT_NAME, event_date=None, **event_params):
+        self.store(league=league, event_type=event_type, event_date=event_date, **event_params)
+
+    def test_players_are_empty_when_nothing_was_stored(self):
+        self.assertEqual(set(), self.inventory.players_in_inventory())
+
+    def test_returns_the_player_ids_stored(self):
+        self.store_player(player_id="010623")
+        self.store_player(player_id="006540")
+
+        self.assertEqual({PlayerId("euroleague", "010623"), PlayerId("euroleague", "006540")},
+                         self.inventory.players_in_inventory())
+
+    def test_player_codes_keep_their_leading_zeros_and_letters(self):
+        self.store_player(player_id="010623")
+        self.store_player(player_id="TGB")
+
+        codes = {player_id.player_code for player_id in self.inventory.players_in_inventory()}
+
+        self.assertEqual({"010623", "TGB"}, codes)
+
+    def test_a_player_downloaded_several_times_appears_once(self):
+        self.store_player(player_id="TGB", event_date=1000.0)
+        self.store_player(player_id="TGB", event_date=2000.0)
+
+        self.assertEqual({PlayerId("euroleague", "TGB")}, self.inventory.players_in_inventory())
+
+    def test_players_ignore_other_leagues(self):
+        self.store_player(league="nba", player_id="203999")
+        self.store_player(league="euroleague", player_id="TGB")
+
+        self.assertEqual({PlayerId("euroleague", "TGB")}, self.inventory.players_in_inventory())
+        self.assertEqual({PlayerId("nba", "203999")},
+                         FileSystemEventInventory(self.layout, "nba").players_in_inventory())
+
+    def test_players_ignore_other_event_types(self):
+        self.store_player(event_type=TEAM_PLAYERS_EVENT_NAME, season=2024, team_id="MAD")
+        self.store_player(event_type=TEAM_INFORMATION_EVENT_NAME, team_id="RED")
+        self.store_player(player_id="TGB")
+
+        self.assertEqual({PlayerId("euroleague", "TGB")}, self.inventory.players_in_inventory())
+
+    def test_players_ignore_files_that_are_not_events(self):
+        self.store_player(player_id="TGB")
+        player_folder = self.layout.root / "euroleague" / PLAYERS_INFORMATION_EVENT_NAME
+        (player_folder / "notes.txt").write_text("x")
+        (player_folder / "CVM.json").write_text("{}")
+        (player_folder / "BMT_123.json").mkdir()
+
+        self.assertEqual({PlayerId("euroleague", "TGB")}, self.inventory.players_in_inventory())
+
+    def test_recognizes_the_players_stored_by_the_downloader(self):
+        player_id = PlayerId("euroleague", "010623")
+        with patch(GET_REQUESTS, return_value=Mock(text="{}")):
+            self.storage.store_event(EuroleagueEventDownloader().download_player_information(player_id))
+
+        self.assertIn(player_id, self.inventory.players_in_inventory())
+        self.assertNotIn(PlayerId("euroleague", "TGB"), self.inventory.players_in_inventory())
 
 
 if __name__ == "__main__":
