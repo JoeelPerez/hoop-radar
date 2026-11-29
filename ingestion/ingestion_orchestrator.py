@@ -1,10 +1,9 @@
 from deserialization.parser.interfaces.event_parser_dispatcher import EventParserDispatcher
-from deserialization.parser.interfaces.season_matches_parser import SeasonMatchesParser
 from ingestion.downloader.event_downloader import EventDownloader
 from ingestion.inventory.event_inventory import EventInventory
 from ingestion.storage.event_storage import EventStorage
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 
 class IngestionOrchestrator:
@@ -25,6 +24,13 @@ class IngestionOrchestrator:
         inventory_team_ids = self.inventory.teams_in_inventory()
         self.ingest_teams([team_id for team_id in season_teams_ids if team_id not in inventory_team_ids])
 
+        for team_id in season_teams_ids:
+            self.ingest_players_in_team(season_end_year, team_id)
+
+    def ingest_players_in_team(self, season_end_year: int, team_id):
+        team_players_event = self.downloader.download_players_in_team(team_id, season_end_year)
+        self.storage.store_event(team_players_event)
+        return self.event_parser_dispatcher.parse_event(team_players_event)
 
     def ingest_teams_in_season(self, season_end_year: int):
         season_teams_event = self.downloader.download_teams_in_season(season_end_year)

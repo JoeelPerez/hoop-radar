@@ -5,7 +5,7 @@ from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
 from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
 from deserialization.parser.euroleague.euroleague_season_matches_paser import EuroleagueSeasonMatchesParser
-from model.match_id import MatchId
+from model.id.match_id import MatchId
 
 FIRST_GAME = {
     "round": "RS", "gameday": "11", "date": "Dec 01, 2023", "time": "20:00",

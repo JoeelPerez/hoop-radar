@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 
 from common.events.event import Event
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 
 class EventDownloader(ABC):

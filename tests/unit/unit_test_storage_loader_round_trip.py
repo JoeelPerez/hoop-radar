@@ -8,8 +8,8 @@ from common.file_system_event_layout import FileSystemEventLayout
 from deserialization.loader.file_system_event_loader import FileSystemEventLoader
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
 PAYLOAD = '{"name": "Dar\u00edo", "values":   [1,2]}'

@@ -1,7 +1,7 @@
 import unittest
 
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
-from model.match_id import MatchId
+from model.id.match_id import MatchId
 
 
 class TestEuroleagueIdMapper(unittest.TestCase):

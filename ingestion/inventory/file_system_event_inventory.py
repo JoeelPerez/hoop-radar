@@ -1,8 +1,8 @@
 from common.config import MATCH_STATS_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME
 from common.file_system_event_layout import FileSystemEventLayout
 from ingestion.inventory.event_inventory import EventInventory
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 
 class FileSystemEventInventory(EventInventory):

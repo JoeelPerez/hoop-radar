@@ -6,7 +6,7 @@ from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
 from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
 from deserialization.parser.euroleague.euroleague_season_teams_parser import EuroleagueSeasonTeamsParser
-from model.team_id import TeamId
+from model.id.team_id import TeamId
 
 
 def team(code, **overrides):

@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import FrozenInstanceError
 
-from model.team_id import TeamId
+from model.id.team_id import TeamId
 
 
 class TestTeamId(unittest.TestCase):

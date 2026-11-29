@@ -1,7 +1,7 @@
 from common.config import EUROLEAGUE_SOURCE_IDENTIFIER
 from common.id_mappers.id_mapper import IdMapper
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 
 class EuroleagueIdMapper(IdMapper):

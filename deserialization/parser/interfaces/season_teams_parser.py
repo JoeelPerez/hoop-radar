@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from common.config import SEASON_TEAMS_EVENT_NAME
 from common.events.event import Event
 from deserialization.parser.interfaces.event_parser import EventParser
-from model.team_id import TeamId
+from model.id.team_id import TeamId
 
 
 class SeasonTeamsParser(EventParser, ABC):

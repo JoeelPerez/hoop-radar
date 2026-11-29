@@ -11,8 +11,8 @@ from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from ingestion.inventory.file_system_event_inventory import FileSystemEventInventory
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
 

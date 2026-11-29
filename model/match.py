@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from model.match_id import MatchId
+from model.id.match_id import MatchId
 
 
 @dataclass(frozen=True)

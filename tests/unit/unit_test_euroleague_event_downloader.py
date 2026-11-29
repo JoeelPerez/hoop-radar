@@ -12,8 +12,8 @@ from common.config import (
 )
 from common.events.event import Event
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
-from model.match_id import MatchId
-from model.team_id import TeamId
+from model.id.match_id import MatchId
+from model.id.team_id import TeamId
 
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
