@@ -20,17 +20,17 @@ class IngestionOrchestrator:
         season_match_ids = self.ingest_matches_in_season(season_end_year)
         inventory_match_ids = self.inventory.match_stats_in_inventory(season_end_year)
         self.ingest_matches([match_id for match_id in season_match_ids if match_id not in inventory_match_ids])
-
         season_teams_ids = self.ingest_teams_in_season(season_end_year)
         inventory_team_ids = self.inventory.teams_in_inventory()
         self.ingest_teams([team_id for team_id in season_teams_ids if team_id not in inventory_team_ids])
+        self._ingest_each(season_teams_ids, lambda team_id: self._ingest_new_players_of_team(team_id, season_end_year))
 
-        for team_id in season_teams_ids:
-            team_players_id = self.ingest_players_in_team(season_end_year, team_id)
-            inventory_players_id = self.inventory.players_in_inventory()
-            self.ingest_players([player_id for player_id in team_players_id if player_id not in inventory_players_id])
+    def _ingest_new_players_of_team(self, team_id: TeamId, season_end_year: int):
+        team_players_id = self.ingest_players_in_team(team_id, season_end_year)
+        inventory_players_id = self.inventory.players_in_inventory()
+        self.ingest_players([player_id for player_id in team_players_id if player_id not in inventory_players_id])
 
-    def ingest_players_in_team(self, season_end_year: int, team_id):
+    def ingest_players_in_team(self, team_id, season_end_year: int):
         team_players_event = self.downloader.download_players_in_team(team_id, season_end_year)
         self.storage.store_event(team_players_event)
         return self.event_parser_dispatcher.parse_event(team_players_event)
