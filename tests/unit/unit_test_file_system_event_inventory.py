@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from common.config import MATCH_STATS_EVENT_NAME, SEASON_MATCHES_EVENT_NAME
+from common.config import (MATCH_STATS_EVENT_NAME, SEASON_MATCHES_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME,
+                           TEAM_PLAYERS_EVENT_NAME)
 from common.events.event import Event, EventMetadata
 from common.file_system_event_layout import FileSystemEventLayout
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
@@ -11,6 +12,7 @@ from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDown
 from ingestion.inventory.file_system_event_inventory import FileSystemEventInventory
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
 from model.match_id import MatchId
+from model.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
 
@@ -90,6 +92,56 @@ class TestFileSystemEventInventory(unittest.TestCase):
 
         self.assertIn(match_id, self.inventory.match_stats_in_inventory(match_id.season_end_year))
         self.assertNotIn(mapper.get_generic_match_id("E2023_98"), self.inventory.match_stats_in_inventory(2024))
+
+    def store_team(self, league="euroleague", event_type=TEAM_INFORMATION_EVENT_NAME, event_date=None, **event_params):
+        self.store(league=league, event_type=event_type, event_date=event_date, **event_params)
+
+    def test_teams_are_empty_when_nothing_was_stored(self):
+        self.assertEqual(set(), self.inventory.teams_in_inventory())
+
+    def test_returns_the_team_ids_stored(self):
+        self.store_team(team_id="MAD")
+        self.store_team(team_id="RED")
+
+        self.assertEqual({TeamId("euroleague", "MAD"), TeamId("euroleague", "RED")},
+                         self.inventory.teams_in_inventory())
+
+    def test_a_team_downloaded_several_times_appears_once(self):
+        self.store_team(team_id="MAD", event_date=1000.0)
+        self.store_team(team_id="MAD", event_date=2000.0)
+
+        self.assertEqual({TeamId("euroleague", "MAD")}, self.inventory.teams_in_inventory())
+
+    def test_teams_ignore_other_leagues(self):
+        self.store_team(league="nba", team_id="LAL")
+        self.store_team(league="euroleague", team_id="MAD")
+
+        self.assertEqual({TeamId("euroleague", "MAD")}, self.inventory.teams_in_inventory())
+        self.assertEqual({TeamId("nba", "LAL")}, FileSystemEventInventory(self.layout, "nba").teams_in_inventory())
+
+    def test_teams_ignore_other_event_types(self):
+        self.store_team(event_type=TEAM_PLAYERS_EVENT_NAME, season=2024, team_id="BAR")
+        self.store_team(event_type=MATCH_STATS_EVENT_NAME, season=2024, game_code=5)
+        self.store_team(team_id="MAD")
+
+        self.assertEqual({TeamId("euroleague", "MAD")}, self.inventory.teams_in_inventory())
+
+    def test_teams_ignore_files_that_are_not_events(self):
+        self.store_team(team_id="MAD")
+        team_folder = self.layout.root / "euroleague" / TEAM_INFORMATION_EVENT_NAME
+        (team_folder / "notes.txt").write_text("x")
+        (team_folder / "RED.json").write_text("{}")
+        (team_folder / "BAR_123.json").mkdir()
+
+        self.assertEqual({TeamId("euroleague", "MAD")}, self.inventory.teams_in_inventory())
+
+    def test_recognizes_the_teams_stored_by_the_downloader(self):
+        team_id = TeamId("euroleague", "MAD")
+        with patch(GET_REQUESTS, return_value=Mock(text="{}")):
+            self.storage.store_event(EuroleagueEventDownloader().download_team_information(team_id))
+
+        self.assertIn(team_id, self.inventory.teams_in_inventory())
+        self.assertNotIn(TeamId("euroleague", "RED"), self.inventory.teams_in_inventory())
 
 
 if __name__ == "__main__":

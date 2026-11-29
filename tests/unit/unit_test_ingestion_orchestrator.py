@@ -10,12 +10,13 @@ from unittest.mock import Mock, patch
 from common.events.event import Event
 from common.file_system_event_layout import FileSystemEventLayout
 from deserialization.loader.file_system_event_loader import FileSystemEventLoader
-from deserialization.parser.euroleague.euroleague_season_matches_paser import EuroleagueSeasonMatchesParser
+from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from ingestion.ingestion_orchestrator import IngestionOrchestrator
 from ingestion.inventory.file_system_event_inventory import FileSystemEventInventory
 from ingestion.storage.file_system_event_storage import FileSystemEventStorage
 from model.match_id import MatchId
+from model.team_id import TeamId
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
 EVENT_CLOCK = "common.events.event.time"
@@ -32,6 +33,14 @@ def game(code, number):
             f"<awaycode>IST</awaycode><awayscore>83</awayscore><played>true</played></game>")
 
 
+def team_id(code):
+    return TeamId("euroleague", code)
+
+
+def season_teams(*codes):
+    return json.dumps({"data": [{"code": code, "name": f"Team {code}"} for code in codes], "total": len(codes)})
+
+
 def season_matches(*numbers):
     return "<results>" + "".join(game(f"E2023_{number}", number) for number in numbers) + "</results>"
 
@@ -42,12 +51,17 @@ class TestIngestionOrchestrator(unittest.TestCase):
         self.requests = []
         self.failing_urls = set()
         self.season_matches_body = season_matches(97, 122)
+        self.season_teams_body = season_teams("RED", "IST", "MAD")
 
         def fake_get_requests(url, params=None):
             self.requests.append((url, params))
             if url in self.failing_urls:
                 raise RuntimeError("API down")
             if "games" in url:
+                return Mock(text=json.dumps({"url": url}))
+            if url.endswith("/clubs"):
+                return Mock(text=self.season_teams_body)
+            if "/clubs/" in url:
                 return Mock(text=json.dumps({"url": url}))
             return Mock(text=self.season_matches_body)
 
@@ -60,7 +74,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
         self.layout = FileSystemEventLayout(Path(tmp_dir.name).resolve())
         self.loader = FileSystemEventLoader(self.layout)
         self.orchestrator = IngestionOrchestrator(
-            EuroleagueEventDownloader(), FileSystemEventStorage(self.layout), EuroleagueSeasonMatchesParser(),
+            EuroleagueEventDownloader(), FileSystemEventStorage(self.layout), EuroleagueEventParserDispatcher(),
             FileSystemEventInventory(self.layout, "euroleague"))
 
     def run_quietly(self, action, *arguments):
@@ -81,31 +95,82 @@ class TestIngestionOrchestrator(unittest.TestCase):
     def stats_url(self, number):
         return f"{API}/v3/competitions/E/seasons/E2023/games/{number}/stats"
 
+    def team_url(self, code):
+        return f"{API}/v2/clubs/{code}"
+
+    def team_urls(self):
+        return [url for url, _ in self.requests if "/clubs/" in url]
+
+    def load_team(self, code):
+        return self.loader.load_latest_event("euroleague", "team_info", {"team_id": code})
+
     def test_ingest_season_matches_returns_the_ids_of_the_matches_of_the_season(self):
-        ids = self.orchestrator.ingest_season_matches(2024)
+        ids = self.orchestrator.ingest_matches_in_season(2024)
 
         self.assertEqual([match_id(97), match_id(122)], ids)
 
     def test_ingest_season_matches_returns_no_ids_for_a_season_without_matches(self):
         self.season_matches_body = season_matches()
 
-        self.assertEqual([], self.orchestrator.ingest_season_matches(2024))
+        self.assertEqual([], self.orchestrator.ingest_matches_in_season(2024))
 
     def test_ingest_season_matches_stores_the_event_it_downloaded(self):
-        self.orchestrator.ingest_season_matches(2024)
+        self.orchestrator.ingest_matches_in_season(2024)
 
         event = self.loader.load_latest_event("euroleague", "season_matches", {"season": 2024})
         self.assertEqual(self.season_matches_body, event.event_string)
 
     def test_ingest_season_matches_asks_the_api_for_the_year_the_season_starts(self):
-        self.orchestrator.ingest_season_matches(2024)
+        self.orchestrator.ingest_matches_in_season(2024)
 
         self.assertEqual({"seasonCode": "E2023"}, self.requests[0][1])
 
     def test_ingest_season_matches_downloads_and_stores_nothing_else(self):
-        self.orchestrator.ingest_season_matches(2024)
+        self.orchestrator.ingest_matches_in_season(2024)
 
         self.assertEqual(1, len(self.requests))
+        self.assertEqual(1, len(self.stored_files()))
+
+    def test_ingest_teams_in_season_returns_the_ids_of_the_teams_of_the_season(self):
+        ids = self.orchestrator.ingest_teams_in_season(2024)
+
+        self.assertEqual([TeamId("euroleague", "RED"), TeamId("euroleague", "IST"), TeamId("euroleague", "MAD")], ids)
+
+    def test_ingest_teams_in_season_returns_no_ids_for_a_season_without_teams(self):
+        self.season_teams_body = season_teams()
+
+        self.assertEqual([], self.orchestrator.ingest_teams_in_season(2024))
+
+    def test_ingest_teams_in_season_stores_the_event_it_downloaded(self):
+        self.orchestrator.ingest_teams_in_season(2024)
+
+        event = self.loader.load_latest_event("euroleague", "season_teams", {"season": 2024})
+        self.assertEqual(self.season_teams_body, event.event_string)
+
+    def test_ingest_teams_in_season_asks_the_api_for_the_year_the_season_starts(self):
+        self.orchestrator.ingest_teams_in_season(2024)
+
+        self.assertEqual([(f"{API}/v2/competitions/E/seasons/E2023/clubs", None)], self.requests)
+
+    def test_ingest_teams_in_season_stores_nothing_else(self):
+        self.orchestrator.ingest_teams_in_season(2024)
+
+        self.assertEqual(1, len(self.stored_files()))
+
+    def test_ingest_teams_in_season_lets_the_failure_through_and_stores_nothing(self):
+        self.failing_urls = {f"{API}/v2/competitions/E/seasons/E2023/clubs"}
+
+        with self.assertRaisesRegex(RuntimeError, "API down"):
+            self.orchestrator.ingest_teams_in_season(2024)
+
+        self.assertEqual([], self.stored_files())
+
+    def test_ingest_teams_in_season_rejects_a_truncated_payload_but_keeps_the_event(self):
+        self.season_teams_body = json.dumps({"data": [{"code": "RED"}], "total": 18})
+
+        with self.assertRaisesRegex(Exception, "announces 18 teams"):
+            self.orchestrator.ingest_teams_in_season(2024)
+
         self.assertEqual(1, len(self.stored_files()))
 
     def test_ingest_matches_downloads_and_stores_the_stats_of_the_given_matches(self):
@@ -181,8 +246,8 @@ class TestIngestionOrchestrator(unittest.TestCase):
         _, output = self.run_quietly(self.orchestrator.ingest_matches,
                                      [match_id(130), match_id(131), match_id(132)])
 
-        self.assertIn("Downloaded matches: 1", output)
-        self.assertIn("Failed matches: 2", output)
+        self.assertIn("Downloaded: 1", output)
+        self.assertIn("Failed: 2", output)
 
     def test_ingest_match_downloads_and_stores_the_stats_of_that_match(self):
         self.orchestrator.ingest_match(match_id(97))
@@ -195,6 +260,94 @@ class TestIngestionOrchestrator(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "API down"):
             self.orchestrator.ingest_match(match_id(97))
+
+    def test_ingest_teams_downloads_and_stores_the_information_of_the_given_teams(self):
+        result, _ = self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD"), team_id("RED")])
+
+        self.assertEqual([self.team_url("MAD"), self.team_url("RED")], self.team_urls())
+        self.assertEqual(([team_id("MAD"), team_id("RED")], []), result)
+        self.assertIsInstance(self.load_team("MAD"), Event)
+
+    def test_ingest_teams_stores_the_information_of_every_team_under_its_own_identity(self):
+        self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD"), team_id("RED")])
+
+        for code in ("MAD", "RED"):
+            with self.subTest(team_code=code):
+                self.assertEqual(self.team_url(code), json.loads(self.load_team(code).event_string)["url"])
+
+    def test_ingest_teams_stores_nothing_else(self):
+        self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD"), team_id("RED")])
+
+        self.assertEqual(2, len(self.stored_files()))
+
+    def test_ingest_teams_downloads_the_teams_even_if_they_were_already_downloaded(self):
+        self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD")])
+
+        result, _ = self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD")])
+
+        self.assertEqual(([team_id("MAD")], []), result)
+        self.assertEqual(2, len(self.loader.load_all_events("euroleague", "team_info", {"team_id": "MAD"})))
+
+    def test_ingest_teams_without_teams_does_nothing(self):
+        result, _ = self.run_quietly(self.orchestrator.ingest_teams, [])
+
+        self.assertEqual(([], []), result)
+        self.assertEqual([], self.requests)
+
+    def test_a_team_that_fails_does_not_stop_the_rest(self):
+        self.failing_urls = {self.team_url("MAD")}
+
+        result, _ = self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD"), team_id("RED")])
+
+        self.assertEqual(([team_id("RED")], [team_id("MAD")]), result)
+        self.assertIsInstance(self.load_team("RED"), Event)
+
+    def test_a_team_that_fails_is_not_stored(self):
+        self.failing_urls = {self.team_url("MAD")}
+
+        self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD"), team_id("RED")])
+
+        team_folder = self.layout.root / "euroleague" / "team_info"
+        self.assertEqual(["RED"], [path.name.split("_")[0] for path in team_folder.iterdir()])
+
+    def test_a_team_that_failed_can_be_ingested_later(self):
+        self.failing_urls = {self.team_url("MAD")}
+        self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD")])
+        self.failing_urls = set()
+
+        result, _ = self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD")])
+
+        self.assertEqual(([team_id("MAD")], []), result)
+        self.assertIsInstance(self.load_team("MAD"), Event)
+
+    def test_a_team_failure_reports_the_team_and_the_cause(self):
+        self.failing_urls = {self.team_url("MAD")}
+
+        _, output = self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD")])
+
+        self.assertIn("euroleague_MAD", output)
+        self.assertIn("API down", output)
+
+    def test_ingest_teams_prints_how_many_teams_were_downloaded_and_failed(self):
+        self.failing_urls = {self.team_url("MAD"), self.team_url("RED")}
+
+        _, output = self.run_quietly(self.orchestrator.ingest_teams,
+                                     [team_id("MAD"), team_id("RED"), team_id("IST")])
+
+        self.assertIn("Downloaded: 1", output)
+        self.assertIn("Failed: 2", output)
+
+    def test_ingest_team_downloads_and_stores_the_information_of_that_team(self):
+        self.orchestrator.ingest_team(team_id("MAD"))
+
+        self.assertEqual([(self.team_url("MAD"), None)], self.requests)
+        self.assertIsInstance(self.load_team("MAD"), Event)
+
+    def test_ingest_team_lets_the_failure_through(self):
+        self.failing_urls = {self.team_url("MAD")}
+
+        with self.assertRaisesRegex(RuntimeError, "API down"):
+            self.orchestrator.ingest_team(team_id("MAD"))
 
 
 if __name__ == "__main__":

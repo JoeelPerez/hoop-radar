@@ -13,6 +13,7 @@ from common.config import (
 from common.events.event import Event
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from model.match_id import MatchId
+from model.team_id import TeamId
 
 
 GET_REQUESTS = "ingestion.downloader.euroleague_event_downloader.get_requests"
@@ -52,7 +53,7 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
 
     def test_download_team_players(self):
         event = self.downloader.download_players_in_team(
-            team_id="MAD", season_end_year=2025)
+            team_id=TeamId("euroleague", "MAD"), season_end_year=2025)
 
         self.get_requests.assert_called_once_with(
             f"{API}/v2/competitions/E/seasons/E2024/clubs/MAD/people")
@@ -69,7 +70,7 @@ class TestEuroleagueEventDownloader(unittest.TestCase):
                           {"player_id": "012656"})
 
     def test_download_team_information(self):
-        event = self.downloader.download_team_information(team_id="MAD")
+        event = self.downloader.download_team_information(team_id=TeamId("euroleague", "MAD"))
 
         self.get_requests.assert_called_once_with(
             f"{API}/v2/clubs/MAD")

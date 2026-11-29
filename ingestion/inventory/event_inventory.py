@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from model.match_id import MatchId
+from model.team_id import TeamId
 
 
 class EventInventory(ABC):
