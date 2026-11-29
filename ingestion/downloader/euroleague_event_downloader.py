@@ -38,10 +38,10 @@ class EuroleagueEventDownloader(EventDownloader):
             response.text, PLAYERS_INFORMATION_EVENT_NAME, "json", {"player_id": player_id})
 
     def download_team_information(self, team_id) -> Event:
-        url = f"{self.__api.BASE_URL}/{self.__api.V2}/clubs/{team_id}"
+        url = f"{self.__api.BASE_URL}/{self.__api.V2}/clubs/{team_id.team_code}"
         response = get_requests(url)
         return self.__create_euroleague_event(
-            response.text, TEAM_INFORMATION_EVENT_NAME, "json", {"team_id": team_id})
+            response.text, TEAM_INFORMATION_EVENT_NAME, "json", {"team_id": team_id.team_code})
 
     def download_league_information(self) -> Event:
         response = get_requests(self.__api.url_v2)
