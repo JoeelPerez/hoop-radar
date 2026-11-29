@@ -18,7 +18,8 @@ class NbaIdMapper(IdMapper):
         return MatchId(NBA_SOURCE_IDENTIFIER, season_start_year + 1, league_match_id)
 
     def _is_valid_match_id(self, league_match_id) -> bool:
-        return len(league_match_id) == self._MATCH_ID_LENGTH and league_match_id.isascii() and league_match_id.isdigit()
+        return (isinstance(league_match_id, str) and len(league_match_id) == self._MATCH_ID_LENGTH
+                and league_match_id.isascii() and league_match_id.isdigit())
 
     def get_league_match_id(self, generic_match_id: MatchId):
         return generic_match_id.match_number

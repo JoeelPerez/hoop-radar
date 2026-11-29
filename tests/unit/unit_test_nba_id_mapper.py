@@ -39,6 +39,12 @@ class TestNbaIdMapper(unittest.TestCase):
         generic_id = MatchId("nba", 2025, "0022400001")
         self.assertEqual(generic_id, self.mapper.get_generic_match_id(self.mapper.get_league_match_id(generic_id)))
 
+    def test_rejects_ids_that_are_not_text(self):
+        for league_id in (None, 22400001, 22400001.0, b"0022400001", ["0022400001"]):
+            with self.subTest(league_id=league_id):
+                with self.assertRaisesRegex(ValueError, "Invalid NBA match id"):
+                    self.mapper.get_generic_match_id(league_id)
+
     def test_rejects_malformed_league_ids(self):
         for league_id in ("", "22400001", "00224000011", "002240000a", "a022400001", "00a2400001", "0022a00001", "0022400 01", " 0022400001", "0022400001\n", "E2024_5", "\uff10\uff10\uff12\uff12\uff14\uff10\uff10\uff10\uff10\uff11"):
             with self.subTest(league_id=league_id):
