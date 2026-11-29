@@ -251,8 +251,12 @@ class TestIngestionOrchestrator(unittest.TestCase):
 
         _, output = self.run_quietly(self.orchestrator.ingest_matches, [match_id(97)])
 
-        self.assertIn("euroleague_2024_97", output)
-        self.assertIn("API down", output)
+        self.assertIn("Error while ingesting euroleague_2024_97 (matches): API down", output)
+
+    def test_ingest_matches_without_matches_prints_nothing(self):
+        _, output = self.run_quietly(self.orchestrator.ingest_matches, [])
+
+        self.assertEqual("", output)
 
     def test_ingest_matches_prints_how_many_matches_were_downloaded_and_failed(self):
         self.failing_urls = {self.stats_url(130), self.stats_url(131)}
@@ -260,8 +264,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
         _, output = self.run_quietly(self.orchestrator.ingest_matches,
                                      [match_id(130), match_id(131), match_id(132)])
 
-        self.assertIn("Downloaded: 1", output)
-        self.assertIn("Failed: 2", output)
+        self.assertIn("matches: 1 downloaded, 2 failed", output)
 
     def test_ingest_match_downloads_and_stores_the_stats_of_that_match(self):
         self.orchestrator.ingest_match(match_id(97))
@@ -339,8 +342,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
 
         _, output = self.run_quietly(self.orchestrator.ingest_teams, [team_id("MAD")])
 
-        self.assertIn("euroleague_MAD", output)
-        self.assertIn("API down", output)
+        self.assertIn("Error while ingesting euroleague_MAD (teams): API down", output)
 
     def test_ingest_teams_prints_how_many_teams_were_downloaded_and_failed(self):
         self.failing_urls = {self.team_url("MAD"), self.team_url("RED")}
@@ -348,8 +350,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
         _, output = self.run_quietly(self.orchestrator.ingest_teams,
                                      [team_id("MAD"), team_id("RED"), team_id("IST")])
 
-        self.assertIn("Downloaded: 1", output)
-        self.assertIn("Failed: 2", output)
+        self.assertIn("teams: 1 downloaded, 2 failed", output)
 
     def test_ingest_team_downloads_and_stores_the_information_of_that_team(self):
         self.orchestrator.ingest_team(team_id("MAD"))
@@ -427,8 +428,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
 
         _, output = self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")])
 
-        self.assertIn("euroleague_TGB", output)
-        self.assertIn("API down", output)
+        self.assertIn("Error while ingesting euroleague_TGB (players): API down", output)
 
     def test_ingest_players_prints_how_many_players_were_downloaded_and_failed(self):
         self.failing_urls = {self.player_url("010623"), self.player_url("006540")}
@@ -436,8 +436,12 @@ class TestIngestionOrchestrator(unittest.TestCase):
         _, output = self.run_quietly(self.orchestrator.ingest_players,
                                      [player_id("010623"), player_id("006540"), player_id("TGB")])
 
-        self.assertIn("Downloaded: 1", output)
-        self.assertIn("Failed: 2", output)
+        self.assertIn("players: 1 downloaded, 2 failed", output)
+
+    def test_ingest_players_can_be_labelled_in_its_summary(self):
+        _, output = self.run_quietly(self.orchestrator.ingest_players, [player_id("TGB")], "players of euroleague_MAD")
+
+        self.assertIn("players of euroleague_MAD: 1 downloaded, 0 failed", output)
 
     def test_ingest_player_downloads_and_stores_the_information_of_that_player(self):
         self.orchestrator.ingest_player(player_id("010623"))
