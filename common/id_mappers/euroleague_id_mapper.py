@@ -1,6 +1,7 @@
 from common.config import EUROLEAGUE_SOURCE_IDENTIFIER
 from common.id_mappers.id_mapper import IdMapper
 from model.id.match_id import MatchId
+from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 
 
@@ -23,3 +24,9 @@ class EuroleagueIdMapper(IdMapper):
 
     def get_league_team_id(self, generic_team_id):
         return generic_team_id.team_code
+
+    def get_generic_player_id(self, league_player_id) -> PlayerId:
+        return PlayerId(EUROLEAGUE_SOURCE_IDENTIFIER, league_player_id)
+
+    def get_league_player_id(self, generic_player_id: PlayerId):
+        return generic_player_id.player_code

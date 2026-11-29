@@ -77,8 +77,8 @@ class TestEuroleagueTeamPlayersParser(unittest.TestCase):
     def test_only_the_type_and_the_player_code_are_needed(self):
         self.assertEqual([player_id("010623")], self.parse('[{"type": "J", "person": {"code": "010623"}}]'))
 
-    def test_the_league_of_the_ids_is_the_one_of_the_event(self):
-        self.assertEqual([PlayerId("other", "010623")], self.parse(players_json(entry("010623")), league="other"))
+    def test_the_league_of_the_ids_is_the_one_of_the_mapper_not_the_one_of_the_event(self):
+        self.assertEqual([player_id("010623")], self.parse(players_json(entry("010623")), league="other"))
 
     def test_trims_whitespace_around_the_code(self):
         self.assertEqual([player_id("010623")], self.parse(players_json(entry(" 010623\n"))))

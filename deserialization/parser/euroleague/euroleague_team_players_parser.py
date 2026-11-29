@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 from common.events.event import Event
+from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from deserialization.parser.error.event_parse_error import EventParseError
 from deserialization.parser.interfaces.team_players_parser import TeamPlayersParser
 from model.id.player_id import PlayerId
@@ -13,11 +14,12 @@ class EuroleagueTeamPlayersParser(TeamPlayersParser):
     _ENTRY_TYPE_JSON_KEY = "type"
     _PERSON_JSON_KEY = "person"
     _PLAYER_CODE_JSON_KEY = "code"
+    _ID_MAPPER = EuroleagueIdMapper()
 
     def parse_event(self, event: Event) -> list[PlayerId]:
         try:
             entries = self._parse_entries(event)
-            return [PlayerId(event.get_league_event(), self._parse_player_code(entry, position))
+            return [self._ID_MAPPER.get_generic_player_id(self._parse_player_code(entry, position))
                     for position, entry in enumerate(entries) if self._is_player(entry)]
         except (ValueError, KeyError, TypeError) as error:
             raise EventParseError(event, repr(error)) from error

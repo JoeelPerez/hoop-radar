@@ -3,7 +3,6 @@ from euroleague_api.utils import get_requests
 
 from common.config import *
 from common.events.event import Event, EventMetadata
-from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from ingestion.downloader.event_downloader import EventDownloader
 
 
@@ -13,11 +12,10 @@ class EuroleagueEventDownloader(EventDownloader):
 
     def __init__(self):
         self.__api = EuroLeagueData("E")
-        self.id_mapper = EuroleagueIdMapper()
 
     def download_stats_of_match(self, match_id) -> Event:
         url = self.__api.make_season_game_url(self._get_season_start_year(match_id.season_end_year),
-                                              match_id.match_number,"stats")
+                                              int(match_id.match_number),"stats")
         response = get_requests(url)
         return self.__create_euroleague_event(
             response.text, MATCH_STATS_EVENT_NAME, "json",
