@@ -4,8 +4,8 @@ import unittest
 from common.config import TEAM_PLAYERS_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
-from deserialization.parser.euroleague.euroleague_team_players_parser import EuroleagueTeamPlayersParser
+from ingestion.parser.euroleague.euroleague_ingestion_event_parser_dispatcher import EuroleagueIngestionEventParserDispatcher
+from ingestion.parser.euroleague.euroleague_team_players_parser import EuroleagueTeamPlayersParser
 from model.id.player_id import PlayerId
 
 PLAYER_TYPE = "J"
@@ -84,7 +84,7 @@ class TestEuroleagueTeamPlayersParser(unittest.TestCase):
         self.assertEqual([player_id("010623")], self.parse(players_json(entry(" 010623\n"))))
 
     def test_is_reachable_through_the_euroleague_dispatcher(self):
-        ids = EuroleagueEventParserDispatcher().parse_event(
+        ids = EuroleagueIngestionEventParserDispatcher().parse_event(
             self.build_event(players_json(entry("010623"), entry("000001", "E"))))
 
         self.assertEqual([player_id("010623")], ids)

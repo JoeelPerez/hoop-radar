@@ -3,7 +3,7 @@ import json
 from common.events.event import Event
 from common.id_mappers.nba_id_mapper import NbaIdMapper
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.interfaces.team_players_parser import TeamPlayersParser
+from ingestion.parser.interfaces.team_players_parser import TeamPlayersParser
 from model.id.match_id import MatchId
 from model.id.player_id import PlayerId
 

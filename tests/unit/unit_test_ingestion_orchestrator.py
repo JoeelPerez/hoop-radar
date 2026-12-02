@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 from common.events.event import Event
 from common.file_system_event_layout import FileSystemEventLayout
 from deserialization.loader.file_system_event_loader import FileSystemEventLoader
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
+from ingestion.parser.euroleague.euroleague_ingestion_event_parser_dispatcher import EuroleagueIngestionEventParserDispatcher
 from ingestion.downloader.euroleague_event_downloader import EuroleagueEventDownloader
 from ingestion.ingestion_orchestrator import IngestionOrchestrator
 from ingestion.inventory.file_system_event_inventory import FileSystemEventInventory
@@ -79,7 +79,7 @@ class TestIngestionOrchestrator(unittest.TestCase):
         self.layout = FileSystemEventLayout(Path(tmp_dir.name).resolve())
         self.loader = FileSystemEventLoader(self.layout)
         self.orchestrator = IngestionOrchestrator(
-            EuroleagueEventDownloader(), FileSystemEventStorage(self.layout), EuroleagueEventParserDispatcher(),
+            EuroleagueEventDownloader(), FileSystemEventStorage(self.layout), EuroleagueIngestionEventParserDispatcher(),
             FileSystemEventInventory(self.layout, "euroleague"))
 
     def run_quietly(self, action, *arguments):

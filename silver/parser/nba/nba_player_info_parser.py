@@ -5,7 +5,7 @@ from common.country.country_name_iso3_converter import CountryNameToIso3Converte
 from common.events.event import Event
 from common.id_mappers.nba_id_mapper import NbaIdMapper
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.interfaces.player_info_parser import PlayerInfoParser
+from silver.parser.interfaces.player_info_parser import PlayerInfoParser
 from model.id.team_id import TeamId
 from model.player import Player
 from model.position import Position

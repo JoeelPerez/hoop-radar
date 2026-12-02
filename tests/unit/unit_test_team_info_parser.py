@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from deserialization.parser.interfaces.team_info_parser import TeamInfoParser
+from silver.parser.interfaces.team_info_parser import TeamInfoParser
 from model.id.team_id import TeamId
 from model.team import Team
 

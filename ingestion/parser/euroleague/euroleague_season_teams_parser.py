@@ -2,7 +2,7 @@ import json
 
 from common.events.event import Event
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.interfaces.season_teams_parser import SeasonTeamsParser
+from ingestion.parser.interfaces.season_teams_parser import SeasonTeamsParser
 from model.id.team_id import TeamId
 
 

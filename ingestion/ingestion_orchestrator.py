@@ -1,4 +1,4 @@
-from deserialization.parser.interfaces.event_parser_dispatcher import EventParserDispatcher
+from deserialization.parser.event_parser_dispatcher import EventParserDispatcher
 from ingestion.downloader.event_downloader import EventDownloader
 from ingestion.inventory.event_inventory import EventInventory
 from ingestion.storage.event_storage import EventStorage

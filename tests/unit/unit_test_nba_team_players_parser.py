@@ -4,8 +4,8 @@ import unittest
 from common.config import TEAM_PLAYERS_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.nba.nba_event_parser_dispatcher import NbaEventParserDispatcher
-from deserialization.parser.nba.nba_team_players_parser import NbaTeamPlayersParser
+from ingestion.parser.nba.nba_ingestion_event_parser_dispatcher import NbaIngestionEventParserDispatcher
+from ingestion.parser.nba.nba_team_players_parser import NbaTeamPlayersParser
 from model.id.player_id import PlayerId
 
 TEAM_ID = 1610612742
@@ -111,7 +111,7 @@ class TestNbaTeamPlayersParser(unittest.TestCase):
         self.assertEqual([PlayerId("nba", "2544")], self.parse(game_logs_json(game_log(2544)), league="other"))
 
     def test_is_reachable_through_the_nba_dispatcher(self):
-        ids = NbaEventParserDispatcher().parse_event(self.build_event(game_logs_json(game_log(2544), game_log(1629029))))
+        ids = NbaIngestionEventParserDispatcher().parse_event(self.build_event(game_logs_json(game_log(2544), game_log(1629029))))
 
         self.assertEqual([PlayerId("nba", "2544"), PlayerId("nba", "1629029")], ids)
 

@@ -4,7 +4,7 @@ from typing import Any
 from common.events.event import Event
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.interfaces.team_players_parser import TeamPlayersParser
+from ingestion.parser.interfaces.team_players_parser import TeamPlayersParser
 from model.id.player_id import PlayerId
 
 

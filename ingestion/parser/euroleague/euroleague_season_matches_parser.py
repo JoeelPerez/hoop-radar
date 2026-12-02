@@ -2,7 +2,7 @@ from common.events.event import Event
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from common.reader.xml_element_reader import XmlElementReader
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.interfaces.season_matches_parser import SeasonMatchesParser
+from ingestion.parser.interfaces.season_matches_parser import SeasonMatchesParser
 from model.id.match_id import MatchId
 
 

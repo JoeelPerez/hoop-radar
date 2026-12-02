@@ -4,13 +4,12 @@ import unittest
 from common.config import MATCH_STATS_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.nba.nba_event_parser_dispatcher import NbaEventParserDispatcher
-from deserialization.parser.nba.nba_match_stats_parser import NbaMatchStatsParser
+from silver.parser.nba.nba_silver_event_parser_dispatcher import NbaSilverEventParserDispatcher
+from silver.parser.nba.nba_match_stats_parser import NbaMatchStatsParser
 from model.id.match_id import MatchId
 from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 from model.position import Position
-from model.stats.match_stats import MatchStats
 from model.stats.player_match_stats import PlayerMatchStats
 from model.stats.stat_line import StatLine
 from model.stats.team_match_stats import TeamMatchStats
@@ -95,7 +94,7 @@ class TestNbaMatchStatsParser(unittest.TestCase):
         self.assertEqual(MATCH_STATS_EVENT_NAME, self.parser.event_type)
 
     def test_the_dispatcher_uses_it_for_match_statistics_events(self):
-        self.assertEqual(self.parse(), NbaEventParserDispatcher().parse_event(self.build_event(box_score_json())))
+        self.assertEqual(self.parse(), NbaSilverEventParserDispatcher().parse_event(self.build_event(box_score_json())))
 
     def test_the_match_is_the_one_of_the_game_id(self):
         self.assertEqual(MATCH_ID, self.parse().match_id)

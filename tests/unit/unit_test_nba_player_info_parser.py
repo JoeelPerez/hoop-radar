@@ -5,8 +5,8 @@ from datetime import date
 from common.config import PLAYERS_INFORMATION_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.nba.nba_event_parser_dispatcher import NbaEventParserDispatcher
-from deserialization.parser.nba.nba_player_info_parser import NbaPlayerInfoParser
+from silver.parser.nba.nba_silver_event_parser_dispatcher import NbaSilverEventParserDispatcher
+from silver.parser.nba.nba_player_info_parser import NbaPlayerInfoParser
 from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 from model.player import Player
@@ -68,7 +68,7 @@ class TestNbaPlayerInfoParser(unittest.TestCase):
         self.assertEqual(PLAYERS_INFORMATION_EVENT_NAME, self.parser.event_type)
 
     def test_the_dispatcher_uses_it_for_player_information_events(self):
-        self.assertEqual(self.parse(), NbaEventParserDispatcher().parse_event(self.build_event(player_info_json())))
+        self.assertEqual(self.parse(), NbaSilverEventParserDispatcher().parse_event(self.build_event(player_info_json())))
 
     def test_parses_every_value_of_the_player(self):
         self.assertEqual(Player(

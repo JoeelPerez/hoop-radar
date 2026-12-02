@@ -4,8 +4,8 @@ import unittest
 from common.config import SEASON_MATCHES_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.nba.nba_event_parser_dispatcher import NbaEventParserDispatcher
-from deserialization.parser.nba.nba_season_matches_parser import NbaSeasonMatchesParser
+from ingestion.parser.nba.nba_ingestion_event_parser_dispatcher import NbaIngestionEventParserDispatcher
+from ingestion.parser.nba.nba_season_matches_parser import NbaSeasonMatchesParser
 from model.id.match_id import MatchId
 
 
@@ -45,7 +45,7 @@ class TestNbaSeasonMatchesParser(unittest.TestCase):
     def test_the_dispatcher_uses_it_for_season_matches_events(self):
         event = self.build_event(schedule_json([game("0022400001")]))
 
-        self.assertEqual([MatchId("nba", 2025, "0022400001")], NbaEventParserDispatcher().parse_event(event))
+        self.assertEqual([MatchId("nba", 2025, "0022400001")], NbaIngestionEventParserDispatcher().parse_event(event))
 
     def test_parses_the_id_of_every_game_of_every_date_in_order(self):
         ids = self.parse(schedule_json([game("0022400001"), game("0022400002")], [game("0022400003")]))

@@ -6,8 +6,8 @@ from datetime import date
 from common.config import PLAYERS_INFORMATION_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
-from deserialization.parser.euroleague.euroleague_player_info_parser import EuroleaguePlayerInfoParser
+from silver.parser.euroleague.euroleague_silver_event_parser_dispatcher import EuroleagueSilverEventParserDispatcher
+from silver.parser.euroleague.euroleague_player_info_parser import EuroleaguePlayerInfoParser
 from model.id.player_id import PlayerId
 from model.player import Player
 
@@ -64,7 +64,7 @@ class TestEuroleaguePlayerInfoParser(unittest.TestCase):
         self.assertEqual(PLAYERS_INFORMATION_EVENT_NAME, self.parser.event_type)
 
     def test_the_dispatcher_uses_it_for_player_information_events(self):
-        self.assertEqual(self.parse(), EuroleagueEventParserDispatcher().parse_event(self.build_event(payload_json())))
+        self.assertEqual(self.parse(), EuroleagueSilverEventParserDispatcher().parse_event(self.build_event(payload_json())))
 
     def test_parses_every_value_of_the_player(self):
         self.assertEqual(Player(

@@ -1,6 +1,6 @@
 import unittest
 
-from deserialization.parser.interfaces.match_stats_parser import MatchStatsParser
+from silver.parser.interfaces.match_stats_parser import MatchStatsParser
 from model.id.match_id import MatchId
 from model.id.player_id import PlayerId
 from model.id.team_id import TeamId

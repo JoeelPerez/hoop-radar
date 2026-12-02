@@ -3,8 +3,8 @@ import unittest
 from common.config import SEASON_MATCHES_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
-from deserialization.parser.euroleague.euroleague_season_matches_paser import EuroleagueSeasonMatchesParser
+from ingestion.parser.euroleague.euroleague_ingestion_event_parser_dispatcher import EuroleagueIngestionEventParserDispatcher
+from ingestion.parser.euroleague.euroleague_season_matches_parser import EuroleagueSeasonMatchesParser
 from model.id.match_id import MatchId
 
 FIRST_GAME = {
@@ -78,7 +78,7 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
     def test_is_reachable_through_the_euroleague_dispatcher(self):
         event = self.build_event(results_xml(game_xml(), game_xml(SECOND_GAME)))
 
-        ids = EuroleagueEventParserDispatcher().parse_event(event)
+        ids = EuroleagueIngestionEventParserDispatcher().parse_event(event)
 
         self.assertEqual([MatchId("euroleague", 2024, "97"), MatchId("euroleague", 2024, "122")], ids)
 

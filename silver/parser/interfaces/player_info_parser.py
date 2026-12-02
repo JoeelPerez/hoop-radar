@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 
 from common.config import PLAYERS_INFORMATION_EVENT_NAME
 from common.events.event import Event
-from deserialization.parser.interfaces.event_parser import EventParser
+from deserialization.parser.event_parser import EventParser
 from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
 from model.player import Player

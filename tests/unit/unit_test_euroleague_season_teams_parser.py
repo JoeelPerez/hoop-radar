@@ -4,8 +4,8 @@ import unittest
 from common.config import SEASON_TEAMS_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
-from deserialization.parser.euroleague.euroleague_season_teams_parser import EuroleagueSeasonTeamsParser
+from ingestion.parser.euroleague.euroleague_ingestion_event_parser_dispatcher import EuroleagueIngestionEventParserDispatcher
+from ingestion.parser.euroleague.euroleague_season_teams_parser import EuroleagueSeasonTeamsParser
 from model.id.team_id import TeamId
 
 
@@ -57,7 +57,7 @@ class TestEuroleagueSeasonTeamsParser(unittest.TestCase):
         self.assertEqual([TeamId("euroleague", "MAD")], self.parse(teams_json(team(" MAD\n"))))
 
     def test_is_reachable_through_the_euroleague_dispatcher(self):
-        ids = EuroleagueEventParserDispatcher().parse_event(self.build_event(teams_json(team("RED"), team("MAD"))))
+        ids = EuroleagueIngestionEventParserDispatcher().parse_event(self.build_event(teams_json(team("RED"), team("MAD"))))
 
         self.assertEqual([TeamId("euroleague", "RED"), TeamId("euroleague", "MAD")], ids)
 

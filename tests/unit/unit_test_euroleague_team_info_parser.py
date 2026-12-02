@@ -6,8 +6,8 @@ from datetime import date
 from common.config import TEAM_INFORMATION_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
-from deserialization.parser.euroleague.euroleague_team_info_parser import EuroleagueTeamInfoParser
+from silver.parser.euroleague.euroleague_silver_event_parser_dispatcher import EuroleagueSilverEventParserDispatcher
+from silver.parser.euroleague.euroleague_team_info_parser import EuroleagueTeamInfoParser
 from model.id.team_id import TeamId
 from model.team import Team
 
@@ -63,7 +63,7 @@ class TestEuroleagueTeamInfoParser(unittest.TestCase):
     def test_the_dispatcher_uses_it_for_team_information_events(self):
         event = self.build_event(payload_json())
 
-        self.assertEqual(self.parse(payload_json()), EuroleagueEventParserDispatcher().parse_event(event))
+        self.assertEqual(self.parse(payload_json()), EuroleagueSilverEventParserDispatcher().parse_event(event))
 
     def test_parses_every_value_of_the_team(self):
         self.assertEqual(Team(

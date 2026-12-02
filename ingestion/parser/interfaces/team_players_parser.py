@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from common.config import TEAM_PLAYERS_EVENT_NAME
 from common.events.event import Event
-from deserialization.parser.interfaces.event_parser import EventParser
+from deserialization.parser.event_parser import EventParser
 from model.id.player_id import PlayerId
 
 

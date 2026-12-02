@@ -4,8 +4,8 @@ import unittest
 from common.config import MATCH_STATS_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.euroleague.euroleague_event_parser_dispatcher import EuroleagueEventParserDispatcher
-from deserialization.parser.euroleague.euroleague_match_stats_parser import EuroleagueMatchStatsParser
+from silver.parser.euroleague.euroleague_silver_event_parser_dispatcher import EuroleagueSilverEventParserDispatcher
+from silver.parser.euroleague.euroleague_match_stats_parser import EuroleagueMatchStatsParser
 from model.id.match_id import MatchId
 from model.id.player_id import PlayerId
 from model.id.team_id import TeamId
@@ -108,7 +108,7 @@ class TestEuroleagueMatchStatsParser(unittest.TestCase):
         self.assertEqual(MATCH_STATS_EVENT_NAME, self.parser.event_type)
 
     def test_the_dispatcher_uses_it_for_match_statistics_events(self):
-        self.assertEqual(self.parse(), EuroleagueEventParserDispatcher().parse_event(
+        self.assertEqual(self.parse(), EuroleagueSilverEventParserDispatcher().parse_event(
             self.build_event(match_json())))
 
     def test_the_match_is_the_one_of_the_season_and_the_game_code_of_the_event(self):

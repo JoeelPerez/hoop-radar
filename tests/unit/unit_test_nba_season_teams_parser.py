@@ -4,8 +4,8 @@ import unittest
 from common.config import SEASON_TEAMS_EVENT_NAME
 from common.events.event import Event, EventMetadata
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.nba.nba_event_parser_dispatcher import NbaEventParserDispatcher
-from deserialization.parser.nba.nba_season_teams_parser import NbaSeasonTeamsParser
+from ingestion.parser.nba.nba_ingestion_event_parser_dispatcher import NbaIngestionEventParserDispatcher
+from ingestion.parser.nba.nba_season_teams_parser import NbaSeasonTeamsParser
 from model.id.team_id import TeamId
 
 HEADERS = ["LeagueID", "SeasonID", "TeamID", "TeamCity", "TeamName"]
@@ -69,7 +69,7 @@ class TestNbaSeasonTeamsParser(unittest.TestCase):
         self.assertEqual([TeamId("nba", "1610612747")], self.parse(standings_json(1610612747), league="other"))
 
     def test_is_reachable_through_the_nba_dispatcher(self):
-        ids = NbaEventParserDispatcher().parse_event(self.build_event(standings_json(1610612760, 1610612747)))
+        ids = NbaIngestionEventParserDispatcher().parse_event(self.build_event(standings_json(1610612760, 1610612747)))
 
         self.assertEqual([TeamId("nba", "1610612760"), TeamId("nba", "1610612747")], ids)
 

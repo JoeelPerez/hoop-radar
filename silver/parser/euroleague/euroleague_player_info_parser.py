@@ -6,7 +6,7 @@ from common.events.event import Event
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
 from common.names.euroleague_person_name_formatter import EuroleaguePersonNameFormatter
 from deserialization.parser.error.event_parse_error import EventParseError
-from deserialization.parser.interfaces.player_info_parser import PlayerInfoParser
+from silver.parser.interfaces.player_info_parser import PlayerInfoParser
 from model.player import Player
 
 
