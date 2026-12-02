@@ -1,6 +1,7 @@
 import unittest
 
 from common.config import (
+    LEAGUE_INFORMATION_EVENT_NAME,
     SEASON_MATCHES_EVENT_NAME,
     TEAM_INFORMATION_EVENT_NAME,
     EUROLEAGUE_SOURCE_IDENTIFIER,
@@ -151,7 +152,7 @@ class TestEuroleagueEventParserDispatcher(unittest.TestCase):
 
     def test_rejects_event_types_that_have_no_parser_yet(self):
         with self.assertRaises(ParserNotFound):
-            self.dispatcher.parse_event(build_event(TEAM_INFORMATION_EVENT_NAME, league=EUROLEAGUE_SOURCE_IDENTIFIER))
+            self.dispatcher.parse_event(build_event(LEAGUE_INFORMATION_EVENT_NAME, league=EUROLEAGUE_SOURCE_IDENTIFIER))
 
 
 if __name__ == "__main__":

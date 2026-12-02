@@ -1,5 +1,6 @@
 import json
 
+from common.country.country_name_iso3_converter import CountryNameToIso3Converter
 from common.events.event import Event
 from common.id_mappers.nba_id_mapper import NbaIdMapper
 from deserialization.parser.error.event_parse_error import EventParseError
@@ -18,6 +19,7 @@ class NbaTeamInfoParser(TeamInfoParser):
     _LAST_TEAM_ID = 1610612766
     _CANADIAN_TEAM_IDS = (1610612761,)
     _ID_MAPPER = NbaIdMapper()
+    _COUNTRY_CONVERTER = CountryNameToIso3Converter()
 
     def parse_event(self, event: Event) -> Team:
         try:
@@ -31,7 +33,7 @@ class NbaTeamInfoParser(TeamInfoParser):
                 short_name=background["NICKNAME"],
                 abbreviation=background["ABBREVIATION"],
                 city=background["CITY"],
-                country=self._get_country(team_id),
+                country=self._COUNTRY_CONVERTER.get_iso3_from_name(self._get_country_name(team_id)),
                 snapshot_date=self._get_snapshot_date(event),
                 founded_year=background["YEARFOUNDED"],
                 arena_name=self._text_or_none(background["ARENA"]),
@@ -50,10 +52,10 @@ class NbaTeamInfoParser(TeamInfoParser):
                 return dict(zip(headers, result_set[self._ROWS_JSON_KEY][0]))
         raise ValueError(f"there is no {self._BACKGROUND_RESULT_SET_NAME!r} result set.")
 
-    def _get_country(self, team_id: int) -> str:
+    def _get_country_name(self, team_id: int) -> str:
         if not self._FIRST_TEAM_ID <= team_id <= self._LAST_TEAM_ID:
             raise ValueError(f"unknown NBA team: {team_id!r}.")
-        return "CAN" if team_id in self._CANADIAN_TEAM_IDS else "USA"
+        return "Canada" if team_id in self._CANADIAN_TEAM_IDS else "United States"
 
     def _number_or_none(self, number) -> int | None:
         return int(number) if number not in (None, "") else None
