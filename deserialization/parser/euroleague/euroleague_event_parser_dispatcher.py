@@ -1,4 +1,5 @@
 from common.config import EUROLEAGUE_SOURCE_IDENTIFIER
+from deserialization.parser.euroleague.euroleague_match_stats_parser import EuroleagueMatchStatsParser
 from deserialization.parser.euroleague.euroleague_player_info_parser import EuroleaguePlayerInfoParser
 from deserialization.parser.euroleague.euroleague_season_matches_paser import EuroleagueSeasonMatchesParser
 from deserialization.parser.euroleague.euroleague_season_teams_parser import EuroleagueSeasonTeamsParser
@@ -18,5 +19,6 @@ class EuroleagueEventParserDispatcher(EventParserDispatcher):
             EuroleagueSeasonTeamsParser(),
             EuroleagueTeamPlayersParser(),
             EuroleagueTeamInfoParser(),
-            EuroleaguePlayerInfoParser()
+            EuroleaguePlayerInfoParser(),
+            EuroleagueMatchStatsParser()
         ]
