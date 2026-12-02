@@ -10,10 +10,11 @@ from model.position import Position
 PLAYER_ID = PlayerId("nba", "101108")
 REQUIRED_FIELDS = ("player_id", "first_name", "last_name", "display_name", "birth_date", "birth_country",
                    "snapshot_date")
-OPTIONAL_FIELDS = ("nationality", "height_centimeters", "weight_kilograms", "position", "secondary_position",
+OPTIONAL_FIELDS = ("nationality", "legal_first_name", "legal_last_name", "height_centimeters", "weight_kilograms", "position", "secondary_position",
                    "current_team_id", "is_active", "school", "draft_year", "draft_round", "draft_pick",
                    "first_season", "last_season")
-SAMPLE_OPTIONAL_VALUES = dict(nationality="USA", height_centimeters=182.88, weight_kilograms=79.38,
+SAMPLE_OPTIONAL_VALUES = dict(nationality="USA", legal_first_name="Christopher Emmanuel", legal_last_name="Paul",
+                              height_centimeters=182.88, weight_kilograms=79.38,
                               position=Position.GUARD, secondary_position=Position.FORWARD,
                               current_team_id=TeamId("nba", "1610612747"), is_active=True, school="Wake Forest",
                               draft_year=2005, draft_round=1, draft_pick=4, first_season=2006, last_season=2026)

@@ -1,6 +1,7 @@
 from common.config import NBA_SOURCE_IDENTIFIER
 from deserialization.parser.interfaces.event_parser import EventParser
 from deserialization.parser.interfaces.event_parser_dispatcher import EventParserDispatcher
+from deserialization.parser.nba.nba_player_info_parser import NbaPlayerInfoParser
 from deserialization.parser.nba.nba_season_matches_parser import NbaSeasonMatchesParser
 from deserialization.parser.nba.nba_season_teams_parser import NbaSeasonTeamsParser
 from deserialization.parser.nba.nba_team_info_parser import NbaTeamInfoParser
@@ -16,5 +17,6 @@ class NbaEventParserDispatcher(EventParserDispatcher):
             NbaTeamPlayersParser(),
             NbaSeasonMatchesParser(),
             NbaSeasonTeamsParser(),
-            NbaTeamInfoParser()
+            NbaTeamInfoParser(),
+            NbaPlayerInfoParser()
         ]

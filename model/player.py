@@ -16,6 +16,8 @@ class Player:
     birth_country: str
     snapshot_date: date
     nationality: str | None = None
+    legal_first_name: str | None = None
+    legal_last_name: str | None = None
     height_centimeters: float | None = None
     weight_kilograms: float | None = None
     position: Position | None = None
