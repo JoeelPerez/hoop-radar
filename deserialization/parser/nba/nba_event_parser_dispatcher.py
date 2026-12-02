@@ -3,6 +3,7 @@ from deserialization.parser.interfaces.event_parser import EventParser
 from deserialization.parser.interfaces.event_parser_dispatcher import EventParserDispatcher
 from deserialization.parser.nba.nba_season_matches_parser import NbaSeasonMatchesParser
 from deserialization.parser.nba.nba_season_teams_parser import NbaSeasonTeamsParser
+from deserialization.parser.nba.nba_team_info_parser import NbaTeamInfoParser
 from deserialization.parser.nba.nba_team_players_parser import NbaTeamPlayersParser
 
 
@@ -14,5 +15,6 @@ class NbaEventParserDispatcher(EventParserDispatcher):
         return [
             NbaTeamPlayersParser(),
             NbaSeasonMatchesParser(),
-            NbaSeasonTeamsParser()
+            NbaSeasonTeamsParser(),
+            NbaTeamInfoParser()
         ]
