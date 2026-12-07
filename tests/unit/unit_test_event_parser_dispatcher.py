@@ -177,14 +177,16 @@ class TestRegisteredEventTypes(unittest.TestCase):
         dispatcher = NbaSilverEventParserDispatcher()
 
         self.assertEqual(NBA_SOURCE_IDENTIFIER, dispatcher.league)
-        self.assertEqual({MATCH_STATS_EVENT_NAME, PLAYERS_INFORMATION_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME},
+        self.assertEqual({MATCH_STATS_EVENT_NAME, PLAYERS_INFORMATION_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME,
+                          TEAM_PLAYERS_EVENT_NAME, SEASON_TEAMS_EVENT_NAME, SEASON_MATCHES_EVENT_NAME},
                          set(dispatcher.event_dict))
 
     def test_the_euroleague_deserialization_dispatcher_registers_only_the_entity_parsers(self):
         dispatcher = EuroleagueSilverEventParserDispatcher()
 
         self.assertEqual(EUROLEAGUE_SOURCE_IDENTIFIER, dispatcher.league)
-        self.assertEqual({MATCH_STATS_EVENT_NAME, PLAYERS_INFORMATION_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME},
+        self.assertEqual({MATCH_STATS_EVENT_NAME, PLAYERS_INFORMATION_EVENT_NAME, TEAM_INFORMATION_EVENT_NAME,
+                          TEAM_PLAYERS_EVENT_NAME, SEASON_TEAMS_EVENT_NAME, SEASON_MATCHES_EVENT_NAME},
                          set(dispatcher.event_dict))
 
 

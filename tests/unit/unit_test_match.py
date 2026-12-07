@@ -11,15 +11,14 @@ MATCH_ID = MatchId("nba", 2026, "0022500001")
 HOME_TEAM_ID = TeamId("nba", "1610612760")
 AWAY_TEAM_ID = TeamId("nba", "1610612745")
 
-REQUIRED_FIELDS = ("match_id", "phase", "match_date", "home_team_id", "away_team_id", "home_score", "away_score",
-                   "overtimes")
-OPTIONAL_FIELDS = ("round_label", "matchday", "local_tipoff_time", "utc_tipoff_instant", "is_neutral_venue",
+REQUIRED_FIELDS = ("match_id", "phase", "match_date", "home_team_id", "away_team_id", "home_score", "away_score")
+OPTIONAL_FIELDS = ("overtimes", "round_label", "matchday", "local_tipoff_time", "utc_tipoff_instant", "is_neutral_venue",
                    "arena_name", "arena_city")
 
 
 def build(**overrides):
     values = dict(match_id=MATCH_ID, phase=Phase.REGULAR_SEASON, match_date=date(2025, 10, 21),
-                  home_team_id=HOME_TEAM_ID, away_team_id=AWAY_TEAM_ID, home_score=125, away_score=124, overtimes=2)
+                  home_team_id=HOME_TEAM_ID, away_team_id=AWAY_TEAM_ID, home_score=125, away_score=124)
     return Match(**{**values, **overrides})
 
 
@@ -29,7 +28,7 @@ class TestMatch(unittest.TestCase):
         self.assertEqual(REQUIRED_FIELDS + OPTIONAL_FIELDS, tuple(field.name for field in fields(Match)))
 
     def test_keeps_the_required_values(self):
-        match = build()
+        match = build(overtimes=2)
 
         self.assertEqual(MATCH_ID, match.match_id)
         self.assertIs(Phase.REGULAR_SEASON, match.phase)
@@ -72,8 +71,7 @@ class TestMatch(unittest.TestCase):
     def test_every_required_value_is_required(self):
         for name in REQUIRED_FIELDS:
             values = dict(match_id=MATCH_ID, phase=Phase.PLAYOFFS, match_date=date(2026, 4, 18),
-                          home_team_id=HOME_TEAM_ID, away_team_id=AWAY_TEAM_ID, home_score=1, away_score=0,
-                          overtimes=0)
+                          home_team_id=HOME_TEAM_ID, away_team_id=AWAY_TEAM_ID, home_score=1, away_score=0)
             del values[name]
             with self.subTest(name=name):
                 with self.assertRaises(TypeError):

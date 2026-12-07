@@ -15,7 +15,7 @@ class Match:
     away_team_id: TeamId
     home_score: int
     away_score: int
-    overtimes: int
+    overtimes: int | None = None
     round_label: str | None = None
     matchday: int | None = None
     local_tipoff_time: time | None = None

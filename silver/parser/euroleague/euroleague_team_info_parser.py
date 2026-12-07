@@ -3,6 +3,7 @@ import json
 from common.country.country_name_iso3_converter import CountryNameToIso3Converter
 from common.events.event import Event
 from common.id_mappers.euroleague_id_mapper import EuroleagueIdMapper
+from common.names.euroleague_city_name_formatter import EuroleagueCityNameFormatter
 from deserialization.parser.error.event_parse_error import EventParseError
 from silver.parser.interfaces.team_info_parser import TeamInfoParser
 from model.team import Team
@@ -12,6 +13,7 @@ class EuroleagueTeamInfoParser(TeamInfoParser):
 
     _ID_MAPPER = EuroleagueIdMapper()
     _COUNTRY_CONVERTER = CountryNameToIso3Converter()
+    _CITY_NAME_FORMATTER = EuroleagueCityNameFormatter()
 
     def parse_event(self, event: Event) -> Team:
         try:
@@ -23,7 +25,7 @@ class EuroleagueTeamInfoParser(TeamInfoParser):
                 name=team_information["name"],
                 short_name=team_information["alias"],
                 abbreviation=team_information["code"],
-                city=team_information["city"],
+                city=self._CITY_NAME_FORMATTER.capitalize_city_name(team_information["city"]),
                 country=self._COUNTRY_CONVERTER.get_iso3_from_name(team_information["country"]["name"]),
                 snapshot_date=self._get_snapshot_date(event),
                 arena_name=self._text_or_none(venue["name"]),

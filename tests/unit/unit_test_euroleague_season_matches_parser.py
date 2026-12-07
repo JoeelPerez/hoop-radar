@@ -71,9 +71,22 @@ class TestEuroleagueSeasonMatchesParser(unittest.TestCase):
     def test_trims_whitespace_around_the_game_code(self):
         self.assertEqual([MatchId("euroleague", 2024, "97")], self.parse(game_xml(gamecode=" E2023_97\n")))
 
-    def test_only_the_game_code_is_needed(self):
+    def test_only_the_game_code_and_whether_it_was_played_are_needed(self):
         self.assertEqual([MatchId("euroleague", 2024, "97")],
-                         self.parse("<game><gamecode>E2023_97</gamecode></game>"))
+                         self.parse("<game><gamecode>E2023_97</gamecode><played>true</played></game>"))
+
+    def test_only_the_games_already_played_are_returned(self):
+        ids = self.parse(game_xml(FIRST_GAME, played="false"), game_xml(SECOND_GAME))
+
+        self.assertEqual([MatchId("euroleague", 2024, "122")], ids)
+
+    def test_a_game_not_played_needs_nothing_but_the_played_flag(self):
+        self.assertEqual([], self.parse("<game><played>false</played></game>"))
+
+    def test_rejects_a_game_without_the_played_flag_or_with_an_unexpected_one(self):
+        for played in (None, "", "True", "yes", "1"):
+            with self.subTest(played=played):
+                self.assert_rejected("played", game_xml(played=played))
 
     def test_is_reachable_through_the_euroleague_dispatcher(self):
         event = self.build_event(results_xml(game_xml(), game_xml(SECOND_GAME)))

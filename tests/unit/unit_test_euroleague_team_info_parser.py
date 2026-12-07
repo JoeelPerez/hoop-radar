@@ -86,6 +86,11 @@ class TestEuroleagueTeamInfoParser(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(expected, self.parse(payload_json(country={"code": "XXX", "name": name})).country)
 
+    def test_the_city_is_capitalized_when_the_source_gives_it_in_capitals(self):
+        for city, expected in (("ISTANBUL", "Istanbul"), ("VITORIA-GASTEIZ", "Vitoria-Gasteiz"), ("Lyon", "Lyon")):
+            with self.subTest(city=city):
+                self.assertEqual(expected, self.parse(payload_json(city=city)).city)
+
     def test_empty_texts_are_unknown_values(self):
         venue = {"name": "", "capacity": 12523, "address": ""}
 
